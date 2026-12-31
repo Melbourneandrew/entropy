@@ -10,12 +10,12 @@ Run `npm ci` and `npm run dev` to build the assets, apply migrations, load the l
 
 Use `npm run deploy` for code alone. For a new database or catalog change, `npm run deploy:catalog` verifies the build, applies migrations, **replaces all readings** from the checked-in files, then deploys the Worker. Never edit production rows as the source of truth.
 
-The reader and default API draw from the same 336 readings. Each passage has an equal chance of being drawn. The original 9,828 general Wikipedia entries remain available by ID only.
+The reader and default API draw from the same pool of readings. The build counts active slots for the About page. Each passage has an equal chance of being drawn. The original 9,828 general Wikipedia entries remain available by ID only.
 
 ## Collection
 
 - oddities.json contains 124 selections from [Wikipedia’s Unusual articles](https://en.wikipedia.org/wiki/Wikipedia:Unusual_articles).
-- readings.json contains excerpts from [Gwern Branwen’s own CC0 writing](https://gwern.net/about#license), public-domain Shakespeare and stories, a short quotation from Scott Alexander’s [Universal Love, Said the Cactus Person](https://slatestarcodex.com/2015/04/21/universal-love-said-the-cactus-person/), and excerpts from NASA, CIA and OSS material. Each entry links to its source. Reading titles are editorial.
+- readings.json contains excerpts from [Gwern Branwen’s own CC0 writing](https://gwern.net/about#license), public-domain plays, stories, travel journals and essays, a short quotation from Scott Alexander’s [Universal Love, Said the Cactus Person](https://slatestarcodex.com/2015/04/21/universal-love-said-the-cactus-person/), and excerpts from NASA, CIA and OSS material. Each entry links to its source. Reading titles are editorial.
 - library.json contains 20 original parables, 152 public-domain fables from [Aesop translated by George Fyler Townsend](https://www.gutenberg.org/ebooks/21) and the archive of [Wikipedia Vital Articles](https://en.wikipedia.org/wiki/Wikipedia:Vital_articles/Level_4).
 
 Wikipedia text is by Wikipedia contributors under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Each title corresponds to the article with that title on English Wikipedia. The API returns its attribution link. Paragraphs were shortened, parenthetical details removed and whitespace normalized. These are creative prompts. Verify claims at the source.

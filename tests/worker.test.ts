@@ -18,6 +18,7 @@ import { catalog as loadCatalog, seedStatements } from "../scripts/catalog.ts";
 import worker, { type Bindings } from "../src/worker.ts";
 
 const catalog = Object.fromEntries(loadCatalog().map((r) => [r.id, r]));
+const activeCount = Object.values(catalog).filter((s) => s.slot !== null).length;
 const proxy = await getPlatformProxy<Env>({ persist: false });
 after(() => proxy.dispose());
 const db = proxy.env.DB;
@@ -132,7 +133,7 @@ test("default draws skip general entries while old links retain credit", async (
   assert.equal(legacy.title, "Running");
   assert.equal(legacy.author, "Wikipedia contributors");
   assert.ok(legacy.license);
-  assert.equal(Object.values(catalog).filter((s) => s.slot !== null).length, 336);
+  assert.ok(activeCount >= 360);
   for (let i = 0; i < 30; i++) {
     const { id } = await (await get("/random")).json<Passage>();
     assert.ok(catalog[id]?.slot != null);
@@ -156,7 +157,12 @@ test("D1 has every reading and contiguous slots for indexed draws", async () => 
       "SELECT min(slot) AS start,max(slot) AS end,count(slot) AS active,count(*) AS total FROM passages",
     )
     .first();
-  assert.deepEqual(row, { start: 0, end: 335, active: 336, total: Object.keys(catalog).length });
+  assert.deepEqual(row, {
+    start: 0,
+    end: activeCount - 1,
+    active: activeCount,
+    total: Object.keys(catalog).length,
+  });
 });
 test("reject ambiguous requests even if the ID is valid", async () => {
   for (const q of [
@@ -178,7 +184,12 @@ test("About has a standalone route and the agent example returns text", async ()
     ...env,
     ASSETS: { fetch: async () => new Response(fs.readFileSync("dist/about.html", "utf8")) },
   });
-  assert.match(await page.text(), /<h1>About Entropy<\/h1>/);
+  const about = await page.text();
+  assert.ok(about.includes(`${activeCount.toLocaleString("en-US")} distinct passages`));
+  for (const [, id] of about.matchAll(/href="\/\?id=([a-f0-9]+)"/g)) {
+    assert.ok(id && catalog[id]?.slot != null);
+  }
+  assert.match(about, /<h1>About Entropy<\/h1>/);
   const guide = await (await get("/skill.md")).text();
   assert.match(guide, /random\?format=text/);
   assert.doesNotMatch(guide, /\b(you|your|topics?)\b/i);
