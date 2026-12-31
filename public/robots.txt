@@ -10,8 +10,10 @@ Disallow: /
 
 User-agent: *
 Disallow: /random
+Disallow: /*?*format=
 Disallow: /_private/
 Disallow: /*?id=
 Allow: /llms.txt
+Allow: /llm.txt
 Allow: /skill.md
 Allow: /SKILL.md

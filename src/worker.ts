@@ -27,7 +27,7 @@ export default {
       path === "/" &&
       !u.search &&
       (req.headers.get("accept") || "").split(",")[0]?.trim().toLowerCase() === "text/markdown";
-    if (markdown || ["/skill.md", "/SKILL.md", "/llms.txt"].includes(path)) {
+    if (markdown || ["/skill.md", "/SKILL.md", "/llms.txt", "/llm.txt"].includes(path)) {
       const md = await env.ASSETS.fetch(new URL("/skill.md", u).href);
       return new Response(md.body, {
         headers: {
@@ -44,7 +44,7 @@ export default {
         return json({ error: "Try again in a minute" }, 429, {
           "Retry-After": "60",
         });
-      const page = path === "/";
+      const page = path === "/" && !q.has("format");
       const query = page ? new URLSearchParams(q.getAll("id").map((id) => ["id", id])) : q;
       const result = await Effect.runPromise(
         draw(query).pipe(

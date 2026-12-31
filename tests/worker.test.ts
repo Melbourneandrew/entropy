@@ -73,6 +73,17 @@ test("draw and replay without categories", async () => {
   assert.equal((await get("/random?count=2")).status, 400);
   assert.match(await (await get("/random?format=text")).text(), /https:/);
 });
+test("root formats share the same reading and validation as /random", async () => {
+  const res = await get("/?format=json");
+  assert.match(res.headers.get("content-type") ?? "", /^application\/json/);
+  const reading = await res.json<Passage>();
+  const id = reading.id;
+  assert.deepEqual(await (await get(`/random?id=${id}`)).json(), reading);
+  const text = await get(`/?id=${id}&format=text`);
+  assert.equal(await text.text(), await (await get(`/random?format=text&id=${id}`)).text());
+  for (const query of ["format=", "format=xml", "format=json&format=text", "format=text&count=2"])
+    assert.equal((await get(`/?${query}`)).status, 400);
+});
 test("limits, privacy, aliases", async () => {
   for (const path of ["?count=0", "?count=11", "?id=constructor", "?topic=unknown", "?count=1.1"])
     assert.equal((await get(`/random${path}`)).status, 400);
@@ -81,7 +92,7 @@ test("limits, privacy, aliases", async () => {
     (await get("/random", { ...env, LIMIT: { limit: async () => ({ success: false }) } })).status,
     429,
   );
-  for (const path of ["/llms.txt", "/skill.md", "/SKILL.md"])
+  for (const path of ["/llm.txt", "/llms.txt", "/skill.md", "/SKILL.md"])
     assert.equal(await (await get(path)).text(), fs.readFileSync("public/skill.md", "utf8"));
 });
 test("HTML permits browser annotation styles while attributes and scripts remain restricted", async () => {
@@ -125,7 +136,7 @@ test("agents can discover the task and endpoint without executing scripts", asyn
   assert.match(md.headers.get("content-type") ?? "", /text\/markdown/);
   assert.equal(await md.text(), fs.readFileSync("public/skill.md", "utf8"));
   const html = fs.readFileSync("dist/index.html", "utf8");
-  for (const label of ["Random context for agents", "/llms.txt", "/skill.md", "/random"])
+  for (const label of ["Random context for agents", "/llms.txt", "/skill.md", "/?format=text"])
     assert.ok(html.includes(label));
 });
 test("default draws skip general entries while old links retain credit", async () => {
@@ -203,9 +214,10 @@ test("About has a standalone route and the agent example returns text", async ()
   }
   assert.match(about, /<h1>About Entropy<\/h1>/);
   const guide = await (await get("/skill.md")).text();
-  assert.match(guide, /random\?format=text/);
+  assert.ok(guide.includes("https://entropy.melbourneandrew.com/?format=text"));
+  assert.doesNotMatch(guide, /\/random/);
   assert.doesNotMatch(guide, /\b(you|your|topics?)\b/i);
-  const passage = await get("/random?format=text&id=b17ca534b4");
+  const passage = await get("/?format=text&id=b17ca534b4");
   assert.match(passage.headers.get("content-type") ?? "", /^text\/plain/);
   assert.match(await passage.text(), /The disappearing socks/);
 });

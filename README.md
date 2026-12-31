@@ -1,6 +1,6 @@
 # Entropy
 
-[Reader](https://entropy.melbourneandrew.com/) · [API](https://entropy.melbourneandrew.com/random) · [Agent instructions](public/skill.md)
+[Reader](https://entropy.melbourneandrew.com/) · [API](https://entropy.melbourneandrew.com/?format=text) · [JSON](https://entropy.melbourneandrew.com/?format=json) · [Agent instructions](public/skill.md)
 
 A TypeScript Cloudflare Worker renders each passage on the server and serves the reader and a rate-limited API. Effect validates requests and handles typed failures. Drizzle queries Cloudflare D1 (SQLite) by stable ID or an indexed random slot. The catalog stays out of the Worker bundle and public assets.
 
