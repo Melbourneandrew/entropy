@@ -18,13 +18,21 @@ async function show(id) {
     $("credits").hidden = !seed.license;
     $("credits").open = false;
     $("source").textContent =
-      seed.topic === "Parables"
-        ? "Original by Entropy"
-        : [seed.author, seed.work, seed.kind === "Summary" ? "Summary" : null]
-            .filter(Boolean)
-            .join(" · ");
-    if (seed.topic === "Parables") $("source").removeAttribute("href");
-    else $("source").href = seed.source;
+      seed.work ??
+      (seed.topic === "Parables"
+        ? "Original parable"
+        : seed.topic === "Fables"
+          ? "Aesop’s Fables"
+          : "Wikipedia · " + seed.title);
+    $("source").href = seed.source;
+    $("summary").hidden = seed.kind !== "Summary";
+    $("author").textContent = seed.author;
+    if (seed.author === "Wikipedia contributors") {
+      $("author").href = seed.source + "?action=history";
+    } else {
+      $("author").removeAttribute("href");
+    }
+    $("attribution").hidden = false;
     history.replaceState(null, "", "/?id=" + seed.id);
   } catch (e) {
     if (!current) $("title").textContent = "Couldn’t load this reading";
