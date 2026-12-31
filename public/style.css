@@ -81,8 +81,29 @@ p {
   letter-spacing: -0.012em;
   margin: 1.35rem 0 1rem;
 }
+#text {
+  white-space: pre-line;
+}
+.source {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.85rem;
+  color: var(--muted);
+}
+#credits {
+  font-size: 0.8rem;
+}
+#credits summary {
+  cursor: pointer;
+  list-style: none;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+#credits summary::-webkit-details-marker {
+  display: none;
+}
 #license {
-  margin-left: 0.75rem;
   font-size: 0.8rem;
   text-decoration: underline;
 }

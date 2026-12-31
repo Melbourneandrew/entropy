@@ -3,6 +3,30 @@ const ids = Object.keys(lookup);
 const topics = [
   ...new Set(Object.values(lookup).map((seed) => seed.topic)),
 ].sort();
+const pools = new Map(
+  topics.map((topic) => [
+    topic,
+    ids.filter((id) => lookup[id].topic === topic),
+  ]),
+);
+// Weight categories so a large source cannot drown out the shorter collections.
+const rotation = [
+  "Unusual",
+  "Unusual",
+  "Unusual",
+  "Unusual",
+  "Unusual",
+  "Unusual",
+  "Fables",
+  "Fables",
+  "Parables",
+  "Shakespeare",
+  "Stories",
+  "Gwern",
+  "NASA",
+  "CIA",
+];
+const pick = (items) => items[Math.floor(Math.random() * items.length)];
 const headers = {
   "Cache-Control": "no-store",
   "Access-Control-Allow-Origin": "*",
@@ -13,6 +37,7 @@ const json = (result, status = 200, extra = {}) =>
   Response.json(result, { status, headers: { ...headers, ...extra } });
 function load(id) {
   const seed = lookup[id];
+  if (seed.author) return seed;
   const attribution =
     seed.topic === "Parables"
       ? {
@@ -21,7 +46,7 @@ function load(id) {
         }
       : seed.topic === "Fables"
         ? {
-            author: "Aesop · George Fyler Townsend",
+            author: "Aesop, translated by George Fyler Townsend",
             source: "https://www.gutenberg.org/ebooks/21",
           }
         : {
@@ -68,11 +93,19 @@ export default {
           },
           400,
         );
-      const pool = topic ? ids.filter((k) => lookup[k].topic === topic) : ids;
-      const s = load(id ?? pool[Math.floor(Math.random() * pool.length)]);
+      const s = load(id ?? pick(pools.get(topic ?? pick(rotation))));
       if (q.get("format") === "text")
         return new Response(
-          [s.title, s.text, s.author, s.source, s.license, s.changes]
+          [
+            s.title,
+            s.text,
+            s.author,
+            s.work,
+            s.kind,
+            s.source,
+            s.license,
+            s.changes,
+          ]
             .filter(Boolean)
             .join("\n"),
           {

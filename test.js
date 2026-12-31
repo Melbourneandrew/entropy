@@ -12,9 +12,13 @@ const env = {
 };
 const get = (path, e = env) =>
   worker.fetch(new Request("https://entropy.melbourneandrew.com" + path), e);
-test("10,000 unique valid passages and matching IDs", () => {
+test("Unique valid passages and matching IDs", () => {
   const rows = JSON.parse(fs.readFileSync("library.json"));
-  assert.equal(Object.keys(catalog).length, 10000);
+  assert.equal(rows.length, 10000);
+  assert.equal(
+    new Set(Object.values(catalog).map((s) => s.text)).size,
+    Object.keys(catalog).length,
+  );
   assert.equal(new Set(rows.map((r) => r[2])).size, 10000);
   for (const [id, seed] of Object.entries(catalog)) {
     assert.equal(seed.id, id);
@@ -23,7 +27,7 @@ test("10,000 unique valid passages and matching IDs", () => {
 });
 test("draw, filter and replay", async () => {
   const topics = new Set(Object.values(catalog).map((s) => s.topic));
-  assert.equal(topics.size, 13);
+  assert.equal(topics.size, 19);
   assert.equal((await get("/topics")).status, 404);
   for (const t of topics) {
     const s = await (
@@ -108,4 +112,35 @@ test("agents can discover the task and endpoint without executing scripts", asyn
     "/random",
   ])
     assert.ok(html.includes(label));
+});
+test("default draws skip general entries while old links retain credit", async () => {
+  const legacy = await (await get("/random?id=f4ccae29e1")).json();
+  assert.equal(legacy.title, "Running");
+  assert.equal(legacy.author, "Wikipedia contributors");
+  assert.ok(legacy.license);
+  const active = new Set([
+    "Unusual",
+    "Fables",
+    "Parables",
+    "Gwern",
+    "NASA",
+    "CIA",
+    "Shakespeare",
+    "Stories",
+  ]);
+  assert.equal(
+    Object.values(catalog).filter((s) => active.has(s.topic)).length,
+    335,
+  );
+  for (let i = 0; i < 50; i++)
+    assert.ok(active.has((await (await get("/random")).json()).topic));
+  for (const s of Object.values(catalog).filter((s) =>
+    ["Gwern", "NASA", "CIA", "Shakespeare", "Stories"].includes(s.topic),
+  )) {
+    assert.ok(s.author && s.work && s.source.startsWith("https://"));
+    assert.equal(
+      s.kind,
+      ["NASA", "CIA"].includes(s.topic) ? "Summary" : "Excerpt",
+    );
+  }
 });
