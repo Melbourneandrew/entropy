@@ -15,8 +15,6 @@ async function show(id) {
     current = seed.id;
     $("title").textContent = seed.title;
     $("text").textContent = seed.text;
-    $("credits").hidden = !seed.license;
-    $("credits").open = false;
     $("source").textContent =
       seed.work ??
       (seed.topic === "Parables"
@@ -26,12 +24,10 @@ async function show(id) {
           : "Wikipedia · " + seed.title);
     $("source").href = seed.source;
     $("summary").hidden = seed.kind !== "Summary";
-    $("author").textContent = seed.author;
-    if (seed.author === "Wikipedia contributors") {
-      $("author").href = seed.source + "?action=history";
-    } else {
-      $("author").removeAttribute("href");
-    }
+    $("author").textContent =
+      seed.author && seed.author !== "Wikipedia contributors"
+        ? " · " + seed.author
+        : "";
     $("attribution").hidden = false;
     history.replaceState(null, "", "/?id=" + seed.id);
   } catch (e) {

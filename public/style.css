@@ -84,18 +84,9 @@ p {
 #text {
   white-space: pre-line;
 }
-.source:not([hidden]) {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 0.18rem 1rem;
+.source {
   font-size: 0.9rem;
   color: var(--muted);
-}
-.source dt {
-  font-weight: 550;
-}
-.source dd {
-  margin: 0;
 }
 .source a[href] {
   text-decoration: underline;
@@ -103,29 +94,6 @@ p {
 }
 .source a[href]:hover {
   text-decoration-color: currentColor;
-}
-#credits:not([hidden]) {
-  display: inline;
-  margin-left: 0.6rem;
-  font-size: 0.8rem;
-}
-#credits[open]:not([hidden]) {
-  display: block;
-  margin: 0;
-}
-#credits summary {
-  display: inline-block;
-  cursor: pointer;
-  list-style: none;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
-#credits summary::-webkit-details-marker {
-  display: none;
-}
-#license {
-  font-size: 0.8rem;
-  text-decoration: underline;
 }
 #next {
   margin: 0;

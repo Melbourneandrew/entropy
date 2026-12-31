@@ -41,23 +41,10 @@
       <article aria-live="polite" aria-atomic="true">
         <h1 id="title"></h1>
         <p id="text"></p>
-        <dl class="source" id="attribution" hidden>
-          <dt>Source</dt>
-          <dd>
-            <a id="source"></a><span id="summary" hidden> · Summary</span>
-            <details id="credits" hidden>
-              <summary>License</summary>
-              Shortened excerpt with parenthetical details removed.
-              <a
-                id="license"
-                href="https://creativecommons.org/licenses/by-sa/4.0/"
-                >CC BY-SA 4.0</a
-              >
-            </details>
-          </dd>
-          <dt>Author</dt>
-          <dd><a id="author"></a></dd>
-        </dl>
+        <div class="source" id="attribution" hidden>
+          <a id="source"></a><span id="author"></span
+          ><span id="summary" hidden> · Summary</span>
+        </div>
       </article>
       <span role="status" id="notice"></span>
     </main>
@@ -82,6 +69,13 @@
           >Wikipedia oddities</a
         >, Gwern’s essays, Shakespeare, old stories, original parables and
         summaries from NASA and intelligence archives.
+      </p>
+      <p class="credits">
+        Wikipedia excerpts by Wikipedia contributors are shortened, with
+        parenthetical details removed, and shared under
+        <a href="https://creativecommons.org/licenses/by-sa/4.0/"
+          >CC BY-SA 4.0</a
+        >.
         <a href="https://simplrepos.com/melbourneandrew/entropy">Source code</a>
       </p>
     </dialog>
