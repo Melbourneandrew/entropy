@@ -1,6 +1,6 @@
 import { Effect } from "effect";
 import { ReadingStore } from "./modules/database/store.ts";
-import { draw, topics } from "./modules/draw.ts";
+import { draw } from "./modules/draw.ts";
 
 const headers = {
   "Cache-Control": "no-store",
@@ -46,10 +46,7 @@ export default {
           Effect.catchTags({
             InvalidQuery: () =>
               Effect.succeed(
-                json(
-                  { error: "Use an optional topic or a seed id. Format is json or text.", topics },
-                  400,
-                ),
+                json({ error: "Expected an optional passage ID and format (text or json)." }, 400),
               ),
             StorageError: (error) =>
               Effect.logError("D1 reading failed", error).pipe(

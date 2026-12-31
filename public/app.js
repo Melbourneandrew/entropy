@@ -16,11 +16,11 @@ async function show(id) {
     $("text").textContent = seed.text;
     $("source").textContent =
       seed.work ??
-      (seed.topic === "Parables"
-        ? "Original parable"
-        : seed.topic === "Fables"
-          ? "Aesop’s Fables"
-          : `Wikipedia · ${seed.title}`);
+      (seed.license
+        ? `Wikipedia · ${seed.title}`
+        : seed.author === "Entropy"
+          ? "Original parable"
+          : "Aesop’s Fables");
     $("source").href = seed.source;
     $("author").textContent =
       seed.author && seed.author !== "Wikipedia contributors" ? ` · ${seed.author}` : "";

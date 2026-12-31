@@ -2,7 +2,7 @@
 
 [Reader](https://entropy.melbourneandrew.com/) · [API](https://entropy.melbourneandrew.com/random) · [Agent instructions](public/skill.md)
 
-A TypeScript Cloudflare Worker serves the static reader and a rate-limited API. Effect validates requests and handles typed failures. Drizzle queries Cloudflare D1 (SQLite) by stable ID or indexed topic and slot. The catalog stays out of the Worker bundle and public assets.
+A TypeScript Cloudflare Worker serves the static reader and a rate-limited API. Effect validates requests and handles typed failures. Drizzle queries Cloudflare D1 (SQLite) by stable ID or an indexed random slot. The catalog stays out of the Worker bundle and public assets.
 
 ## Development
 
@@ -10,7 +10,7 @@ Run `npm ci` and `npm run dev` to build the assets, apply migrations, load the l
 
 Use `npm run deploy` for code alone. For a new database or catalog change, `npm run deploy:catalog` verifies the build, applies migrations, **replaces all readings** from the checked-in files, then deploys the Worker. Never edit production rows as the source of truth.
 
-The reader and default API draw from the same 335 readings. The topic weights in src/modules/draw.ts give shorter collections a chance to surface. The original 9,828 general Wikipedia entries remain available through explicit topic filters and existing ID links.
+The reader and default API draw from the same 335 readings. Each passage has an equal chance of being drawn. The original 9,828 general Wikipedia entries remain available by ID only.
 
 ## Collection
 

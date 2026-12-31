@@ -9,28 +9,40 @@ const credit = Schema.Struct({
   work: Schema.String,
   kind: Schema.Literal("Excerpt"),
 });
-const base = [Schema.String, Schema.String, Schema.String] as const;
+const pair = [Schema.String, Schema.String] as const;
 const decode = Schema.decodeUnknownSync(
-  Schema.Array(Schema.Union([Schema.Tuple(base), Schema.Tuple([...base, credit])])),
+  Schema.Array(
+    Schema.Union([
+      Schema.Tuple([
+        Schema.String,
+        Schema.Literals(["Wikipedia", "Parables", "Fables"]),
+        Schema.String,
+      ]),
+      Schema.Tuple([...pair, credit]),
+      Schema.Tuple(pair),
+    ]),
+  ),
 );
 export type Row = typeof readings.$inferSelect;
 
 export function catalog(): Row[] {
-  const slots = new Map<string, number>();
+  let nextSlot = 0;
   const ids = new Set<string>();
   return ["library.json", "oddities.json", "readings.json"].flatMap((file) =>
-    decode(JSON.parse(fs.readFileSync(file, "utf8"))).map(([title, topic, text, meta]) => {
+    decode(JSON.parse(fs.readFileSync(file, "utf8"))).map(([title, second, third]) => {
+      const origin = typeof third === "string" ? second : undefined;
+      const text = typeof third === "string" ? third : second;
+      const meta = typeof third === "object" ? third : undefined;
       const id = createHash("sha256").update(title).digest("hex").slice(0, 10);
       if (ids.has(id)) throw Error(`Duplicate title ${title}`);
       ids.add(id);
-      const slot = slots.get(topic) ?? 0;
-      slots.set(topic, slot + 1);
-      const wiki = !meta && topic !== "Parables" && topic !== "Fables";
+      const slot = origin === "Wikipedia" ? null : nextSlot++;
+      const wiki = origin === "Wikipedia" || third === undefined;
       const attribution =
         meta ??
-        (topic === "Parables"
+        (origin === "Parables"
           ? { author: "Entropy", source: `https://entropy.melbourneandrew.com/?id=${id}` }
-          : topic === "Fables"
+          : origin === "Fables"
             ? {
                 author: "Aesop, translated by George Fyler Townsend",
                 source: "https://www.gutenberg.org/ebooks/21",
@@ -42,7 +54,6 @@ export function catalog(): Row[] {
       return {
         id,
         title,
-        topic,
         text,
         slot,
         author: attribution.author,
@@ -57,11 +68,10 @@ export function catalog(): Row[] {
 
 // D1 imports run as one transaction. Keep statements below the SQLite size limit.
 export function seedStatements(rows: Row[]) {
-  const statements = ["DELETE FROM readings;"];
+  const statements = ["DELETE FROM passages;"];
   const columns = [
     "id",
     "title",
-    "topic",
     "text",
     "slot",
     "author",
@@ -87,7 +97,7 @@ export function seedStatements(rows: Row[]) {
             .join(",") +
           ")",
       );
-    statements.push(`INSERT INTO readings (${columns.join(",")}) VALUES ${values.join(",")};`);
+    statements.push(`INSERT INTO passages (${columns.join(",")}) VALUES ${values.join(",")};`);
   }
   return statements;
 }

@@ -1,12 +1,11 @@
 import { integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
 export const readings = sqliteTable(
-  "readings",
+  "passages",
   {
     id: text().primaryKey(),
     title: text().notNull(),
-    topic: text().notNull(),
-    slot: integer().notNull(),
+    slot: integer(),
     text: text().notNull(),
     author: text().notNull(),
     source: text().notNull(),
@@ -14,5 +13,5 @@ export const readings = sqliteTable(
     license: text(),
     changes: text(),
   },
-  (table) => [uniqueIndex("topic_slot").on(table.topic, table.slot)],
+  (table) => [uniqueIndex("passage_slot").on(table.slot)],
 );

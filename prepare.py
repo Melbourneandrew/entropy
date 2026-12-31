@@ -56,13 +56,6 @@ for part in re.split(r"\n{4,}", "The Lion And The Mouse\n" + a.split("*** END")[
     ):
         add(t, "Fables", " ".join(s.split()).replace("_", ""))
 print("stories", len(data))
-cats = dict(
-    Physical_sciences="Physics & Earth",
-    Biology_and_health_sciences="Life sciences",
-    Society_and_social_sciences="Society",
-    Philosophy_and_religion="Ideas",
-    Everyday_life="Everyday life",
-)
 
 
 def clean(s):
@@ -87,7 +80,7 @@ def clean(s):
 paths = sorted(Path(".cache").glob("part*.json"))
 for f in paths:
     for t, c, s in json.loads(f.read_text()):
-        add(t, cats.get(c, c), clean(s))
+        add(t, "Wikipedia", clean(s))
 print("sources", len(data))
 rows = list(data.items())
 for t, (c, s) in random.Random(0).sample(rows, 4):

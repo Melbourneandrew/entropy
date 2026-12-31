@@ -8,6 +8,20 @@
       "when": 1798684759149,
       "tag": "0000_youthful_doctor_faustus",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1798695722263,
+      "tag": "0001_passage_pool",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1798695765837,
+      "tag": "0002_remove_legacy_topics",
+      "breakpoints": true
     }
   ]
 }

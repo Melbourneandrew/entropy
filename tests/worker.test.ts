@@ -5,7 +5,6 @@ import { getPlatformProxy } from "wrangler";
 
 type Passage = {
   id: string;
-  topic: string;
   text: string;
   title: string;
   source: string;
@@ -15,7 +14,6 @@ type Passage = {
 };
 
 import { catalog as loadCatalog, seedStatements } from "../scripts/catalog.ts";
-import { topics as knownTopics } from "../src/modules/draw.ts";
 import worker, { type Bindings } from "../src/worker.ts";
 
 const catalog = Object.fromEntries(loadCatalog().map((r) => [r.id, r]));
@@ -59,17 +57,15 @@ test("Unique valid passages and matching IDs", () => {
     assert.ok(seed.title && seed.text.length >= 90);
   }
 });
-test("draw, filter and replay", async () => {
-  const topics = new Set(Object.values(catalog).map((s) => s.topic));
-  assert.deepEqual(topics, new Set(knownTopics));
+test("draw and replay without categories", async () => {
   assert.equal((await get("/topics")).status, 404);
-  for (const t of topics) {
-    const s = await (await get(`/random?topic=${encodeURIComponent(t)}`)).json<Passage>();
-    assert.equal(s.topic, t);
-    assert.ok(s.source.startsWith("https://"));
-    assert.deepEqual(await (await get(`/random?id=${s.id}`)).json<Passage>(), s);
-  }
-  assert.ok((await (await get("/random")).json<Passage>()).text);
+  const rejected = await get("/random?topic=NASA");
+  assert.equal(rejected.status, 400);
+  assert.doesNotMatch(await rejected.text(), /topic/i);
+  const s = await (await get("/random")).json<Passage>();
+  assert.ok(s.source.startsWith("https://"));
+  assert.ok(!("topic" in s));
+  assert.deepEqual(await (await get(`/random?id=${s.id}`)).json<Passage>(), s);
   assert.equal((await get("/random?count=2")).status, 400);
   assert.match(await (await get("/random?format=text")).text(), /https:/);
 });
@@ -133,22 +129,12 @@ test("default draws skip general entries while old links retain credit", async (
   assert.equal(legacy.title, "Running");
   assert.equal(legacy.author, "Wikipedia contributors");
   assert.ok(legacy.license);
-  const active = new Set([
-    "Unusual",
-    "Fables",
-    "Parables",
-    "Gwern",
-    "NASA",
-    "CIA",
-    "Shakespeare",
-    "Stories",
-  ]);
-  assert.equal(Object.values(catalog).filter((s) => active.has(s.topic)).length, 335);
-  for (let i = 0; i < 50; i++)
-    assert.ok(active.has((await (await get("/random")).json<Passage>()).topic));
-  for (const s of Object.values(catalog).filter((s) =>
-    ["Gwern", "NASA", "CIA", "Shakespeare", "Stories"].includes(s.topic),
-  )) {
+  assert.equal(Object.values(catalog).filter((s) => s.slot !== null).length, 335);
+  for (let i = 0; i < 30; i++) {
+    const { id } = await (await get("/random")).json<Passage>();
+    assert.ok(catalog[id]?.slot != null);
+  }
+  for (const s of Object.values(catalog).filter((s) => s.work)) {
     assert.ok(s.author && s.work && s.source.startsWith("https://"));
     const replay = await (await get(`/random?id=${s.id}`)).json<Passage>();
     assert.equal(replay.kind, "Excerpt");
@@ -162,17 +148,12 @@ test("Heuer replay returns the source passage and page", async () => {
   assert.doesNotMatch(fs.readFileSync("dist/index.html", "utf8"), /summary/i);
 });
 test("D1 has every reading and contiguous slots for indexed draws", async () => {
-  const { results } = await db
+  const row = await db
     .prepare(
-      "SELECT topic, min(slot) AS start, max(slot) AS end, count(*) AS total FROM readings GROUP BY topic",
+      "SELECT min(slot) AS start,max(slot) AS end,count(slot) AS active,count(*) AS total FROM passages",
     )
-    .all<{ topic: string; start: number; end: number; total: number }>();
-  assert.equal(results.length, knownTopics.length);
-  for (const row of results) {
-    assert.equal(row.start, 0);
-    assert.equal(row.end, row.total - 1);
-    assert.equal(row.total, Object.values(catalog).filter((r) => r.topic === row.topic).length);
-  }
+    .first();
+  assert.deepEqual(row, { start: 0, end: 334, active: 335, total: Object.keys(catalog).length });
 });
 test("reject ambiguous requests even if the ID is valid", async () => {
   for (const q of [
@@ -197,6 +178,7 @@ test("About has a standalone route and the agent example returns text", async ()
   assert.match(await page.text(), /<h1>About Entropy<\/h1>/);
   const guide = await (await get("/skill.md")).text();
   assert.match(guide, /random\?format=text/);
+  assert.doesNotMatch(guide, /\b(you|your|topics?)\b/i);
   const passage = await get("/random?format=text&id=b17ca534b4");
   assert.match(passage.headers.get("content-type") ?? "", /^text\/plain/);
   assert.match(await passage.text(), /The disappearing socks/);
