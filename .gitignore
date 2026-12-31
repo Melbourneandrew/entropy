@@ -1,0 +1,6 @@
+.cache/
+node_modules/
+.wrangler/
+dist/
+.DS_Store
+index.generated.json

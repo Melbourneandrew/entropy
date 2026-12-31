@@ -1,0 +1,28 @@
+{
+  "name": "entropy",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "test": "npm run build && node --test test.js",
+    "build": "node build.js",
+    "dev": "npm run build && wrangler dev",
+    "deploy": "npm test && wrangler deploy"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://simplrepos.com/melbourneandrew/entropy.git"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "module",
+  "devDependencies": {
+    "@fontsource-variable/dm-sans": "^6.0.2",
+    "@fontsource-variable/source-serif-4": "^6.0.3",
+    "@fontsource/ibm-plex-mono": "^6.0.2",
+    "prettier": "^3.10.3",
+    "wrangler": "^4.177.0"
+  },
+  "overrides": {
+    "ws": "8.23.4"
+  }
+}

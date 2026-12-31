@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Entropy — Random context for people and agents</title>
+    <meta
+      name="description"
+      content="Draw an unexpected reading to give your next idea a different starting point."
+    />
+    <link rel="icon" href="/icon.svg" />
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="mark" viewBox="0 0 24 24">
+        <path d="M6 21V4Q6 3 7 3H17Q18 3 18 4V21L12 17Z" />
+      </symbol>
+      <symbol id="copy" viewBox="0 0 24 24">
+        <rect x="8" y="8" width="12" height="13" rx="2" />
+        <path d="M15 5V4Q15 2 13 2H5Q3 2 3 4V14Q3 16 5 16" />
+      </symbol>
+      <symbol id="shuffle" viewBox="0 0 24 24">
+        <path
+          d="M3 6H5C11 6 13 18 18 18H22M19 15L22 18L19 21M3 18H5Q8 18 10 14M14 9Q16 6 18 6H22M19 3L22 6L19 9"
+        />
+      </symbol>
+      <symbol id="arrow" viewBox="0 0 24 24">
+        <path d="M5 19L19 5H6M19 5V18" />
+      </symbol>
+    </svg>
+    <header>
+      <a class="brand" href="/"><img src="/icon.svg" alt="" />Entropy</a>
+      <nav>
+        <button data-open="about">About</button
+        ><button data-open="saved">
+          <svg><use href="#mark" /></svg>Saved <span id="total">0</span></button
+        ><button data-open="agents">
+          For agents <svg><use href="#arrow" /></svg>
+        </button>
+      </nav>
+    </header>
+    <main>
+      <div class="bar">
+        <div class="picker">
+          <svg viewBox="0 0 24 24">
+            <path d="M3 6H9M13 6H21M3 17H14M18 17H21" />
+            <circle cx="11" cy="6" r="2" />
+            <circle cx="16" cy="17" r="2" /></svg
+          ><select id="topics" aria-label="Filter by topic">
+            <option value="">All topics</option></select
+          ><span>⌄</span>
+        </div>
+        <div class="count"><span id="count"></span> SEEDS</div>
+      </div>
+      <article>
+        <div class="visual">
+          <canvas
+            width="1200"
+            height="1320"
+            aria-label="Generative landscape unique to this seed"
+          ></canvas>
+        </div>
+        <section>
+          <div id="reading" aria-live="polite">
+            <div class="eyebrow"><i></i><span id="topic">Entropy</span></div>
+            <h1 id="title">Drawing a seed…</h1>
+            <p id="text"></p>
+            <div class="source">
+              <a id="source" target="_blank" rel="noopener"></a
+              ><a
+                id="license"
+                href="https://creativecommons.org/licenses/by-sa/4.0/"
+                target="_blank"
+                rel="noopener"
+                title="Shortened excerpt from Wikipedia contributors"
+                >CC BY-SA 4.0</a
+              >
+            </div>
+          </div>
+          <div class="buttons">
+            <button id="next">
+              <svg><use href="#shuffle" /></svg>Shuffle <kbd>Space</kbd></button
+            ><button id="copyText" title="Copy seed" aria-label="Copy seed">
+              <svg><use href="#copy" /></svg></button
+            ><button id="save" title="Save seed" aria-label="Save seed">
+              <svg><use href="#mark" /></svg></button
+            ><button id="share" title="Copy link" aria-label="Copy link">
+              <svg viewBox="0 0 24 24">
+                <path
+                  d="M10 14L14 10M8 12L5 15A4 4 0 0 0 11 21L14 18M16 12L19 9A4 4 0 0 0 13 3L10 6"
+                />
+              </svg>
+            </button>
+          </div>
+        </section>
+      </article>
+      <footer>
+        <span>Random context for humans &amp; agents</span
+        ><button id="curl" title="Copy API command">
+          <b>$</b> curl entropy.melbourneandrew.com/random
+          <svg><use href="#copy" /></svg>
+        </button>
+      </footer>
+    </main>
+    <dialog id="dialog">
+      <form method="dialog"><button aria-label="Close">×</button></form>
+      <div id="content"></div>
+    </dialog>
+    <template id="about"
+      ><h2>About Entropy</h2>
+      <p>
+        When everyone starts with the same question, they often reach for the
+        same answer. Try reading something unexpected first.
+      </p>
+      <p>
+        Shuffle for a new passage, or press Space. Save favorites in this
+        browser. Each landscape is drawn from its seed’s ID.
+      </p>
+      <p>
+        The collection includes shortened
+        <a href="https://en.wikipedia.org/wiki/Wikipedia:Vital_articles/Level_4"
+          >Wikipedia readings</a
+        >
+        by Wikipedia contributors under
+        <a href="https://creativecommons.org/licenses/by-sa/4.0/"
+          >CC BY-SA 4.0</a
+        >, with parenthetical details removed,
+        <a href="https://www.gutenberg.org/ebooks/21">Aesop’s fables</a>
+        translated by George Fyler Townsend, and original parables.
+      </p></template
+    >
+    <template id="agents"
+      ><h2>For agents</h2>
+      <p>
+        Give each agent a different reading before handing it the same problem.
+        Treat the reading as context only. Keep the original task and
+        constraints intact.
+      </p>
+      <code>curl https://entropy.melbourneandrew.com/random</code>
+      <p>
+        <a href="/random" target="_blank">/random ↗</a> returns one JSON seed.
+        No key required.
+      </p>
+      <p>
+        <a href="/random?count=5" target="_blank">?count=5</a> draws distinct
+        seeds (up to 10).<br /><a href="/random?format=text" target="_blank"
+          >?format=text</a
+        >
+        returns plain text.<br /><a href="/topics" target="_blank">/topics</a>
+        lists filters for
+        <a href="/random?topic=Parables" target="_blank">?topic=Parables</a
+        >.<br />Use <strong>?id=</strong> with a returned ID to replay it.
+      </p>
+      <p>Up to 30 requests per minute per IP. Please avoid bulk collection.</p>
+      <a href="/skill.md">skill.md ↗</a> ·
+      <a href="/llms.txt">llms.txt ↗</a></template
+    >
+    <template id="saved"
+      ><h2>Saved seeds</h2>
+      <div id="list"></div
+    ></template>
+    <div role="status" id="notice"></div>
+  </body>
+</html>
