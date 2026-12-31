@@ -53,7 +53,7 @@ a {
 a[href]:hover {
   text-decoration: underline;
 }
-header a:first-child {
+.identity a {
   color: inherit;
   font-size: 1.8rem;
   font-weight: 690;
@@ -86,22 +86,22 @@ p {
   font-size: 0.8rem;
   text-decoration: underline;
 }
-button {
+#next {
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
-  margin-top: 2.5rem;
+  margin: 0;
   border: none;
   border-radius: 0.6rem;
-  padding: 0.75rem 1.2rem;
+  padding: 0.6rem 1rem;
   font:
-    560 1rem "DM Sans",
+    560 0.925rem "DM Sans",
     sans-serif;
   background: var(--action);
   color: white;
   cursor: pointer;
 }
-button:hover {
+#next:hover {
   filter: brightness(0.9);
 }
 button:disabled {
@@ -118,4 +118,114 @@ button:focus-visible {
   display: block;
   color: var(--muted);
   margin-top: 0.75rem;
+}
+
+.identity {
+  display: grid;
+  gap: 3px;
+}
+.identity span,
+nav {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+nav,
+nav a {
+  display: flex;
+  align-items: center;
+  gap: 1.45rem;
+}
+nav a {
+  gap: 0.28rem;
+}
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+#about:hover,
+dialog a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+dialog {
+  width: min(28rem, calc(100% - 5rem));
+  background: var(--paper);
+  color: var(--ink);
+  padding: 1.65rem;
+  border-radius: 1rem;
+  border: 1px solid var(--line);
+}
+dialog::backdrop {
+  background: #0007;
+}
+dialog form {
+  float: right;
+}
+dialog button {
+  font-size: 1.6rem;
+  line-height: 1;
+  width: 2rem;
+}
+dialog h2 {
+  margin: 0;
+  letter-spacing: -0.04em;
+}
+dialog p {
+  font:
+    1rem/1.55 "DM Sans",
+    sans-serif;
+  margin: 1rem 0 0;
+}
+dialog a {
+  font-size: inherit;
+  color: inherit;
+}
+.credits {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+@media (max-width: 36rem) {
+  header {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    row-gap: 0.8rem;
+  }
+  nav {
+    display: contents;
+  }
+  .identity {
+    grid-column: 1/2;
+  }
+  #next {
+    grid-column: 2;
+    grid-row: 1;
+    padding: 0.55rem 0.8rem;
+  }
+  #about,
+  nav a {
+    grid-row: 2;
+    grid-column: 1;
+    justify-self: start;
+  }
+  nav a {
+    margin-left: 4rem;
+  }
+  main {
+    margin-top: 2.75rem;
+  }
+}
+@media (max-width: 22rem) {
+  body {
+    width: calc(100% - 2rem);
+  }
+  .identity span {
+    font-size: 0.77rem;
+  }
+  #next {
+    padding: 0.5rem;
+  }
 }

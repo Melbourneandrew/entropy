@@ -91,3 +91,21 @@ test("HTML permits browser annotation styles while attributes and scripts remain
     /unsafe-inline/,
   );
 });
+test("agents can discover the task and endpoint without executing scripts", async () => {
+  const md = await worker.fetch(
+    new Request("https://entropy.melbourneandrew.com/", {
+      headers: { Accept: "text/markdown" },
+    }),
+    env,
+  );
+  assert.match(md.headers.get("content-type"), /text\/markdown/);
+  assert.equal(await md.text(), fs.readFileSync("public/skill.md", "utf8"));
+  const html = fs.readFileSync("dist/index.html", "utf8");
+  for (const label of [
+    "Random context for agents",
+    "/llms.txt",
+    "/skill.md",
+    "/random",
+  ])
+    assert.ok(html.includes(label));
+});

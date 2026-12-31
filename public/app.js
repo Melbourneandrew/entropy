@@ -1,5 +1,7 @@
 const $ = (id) => document.getElementById(id);
 const next = $("next");
+$("about").onclick = () => $("info").showModal();
+$("title").textContent = "Drawing a seed…";
 let current;
 async function show(id, first = false) {
   if (next.disabled) return;
@@ -41,6 +43,7 @@ document.addEventListener("keydown", (e) => {
   if (
     e.code === "Space" &&
     !e.repeat &&
+    !$("info").open &&
     e.target === document.body &&
     window.getSelection()?.isCollapsed &&
     !e.defaultPrevented &&

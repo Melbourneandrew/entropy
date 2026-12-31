@@ -84,10 +84,18 @@ export default {
         );
       return json(s);
     }
-    if (["/skill.md", "/SKILL.md", "/llms.txt"].includes(path)) {
+    const markdown =
+      path === "/" &&
+      !u.search &&
+      (req.headers.get("accept") || "").split(",")[0].trim().toLowerCase() ===
+        "text/markdown";
+    if (markdown || ["/skill.md", "/SKILL.md", "/llms.txt"].includes(path)) {
       const md = await env.ASSETS.fetch(new URL("/skill.md", u));
       return new Response(md.body, {
-        headers: { "Content-Type": "text/markdown; charset=utf-8" },
+        headers: {
+          "Content-Type": "text/markdown; charset=utf-8",
+          Vary: "Accept",
+        },
       });
     }
     if (
@@ -98,6 +106,13 @@ export default {
       return json({ error: "Not found" }, 404);
     const res = await env.ASSETS.fetch(req);
     const h = new Headers(res.headers);
+    if (path === "/") {
+      h.append("Vary", "Accept");
+      h.set(
+        "Link",
+        '</llms.txt>; rel="alternate"; type="text/markdown", </skill.md>; rel="help"',
+      );
+    }
     // The in-app browser injects a shadow stylesheet for selection tools.
     const styleElements = /^text\/html\b/i.test(h.get("content-type") ?? "")
       ? "; style-src-elem 'self' 'unsafe-inline'"
