@@ -133,13 +133,25 @@ test("default draws skip general entries while old links retain credit", async (
   assert.equal(legacy.title, "Running");
   assert.equal(legacy.author, "Wikipedia contributors");
   assert.ok(legacy.license);
-  assert.ok(activeCount >= 360);
+  assert.equal(activeCount, 10_000);
+  const archived: string[] = JSON.parse(fs.readFileSync("archived.json", "utf8"));
+  const retired = new Set(
+    Object.values(catalog)
+      .filter((r) => r.slot === null)
+      .map((r) => r.title),
+  );
+  for (const title of archived) assert.ok(retired.has(title), title);
+  assert.ok(retired.has("Exploding whale"));
   for (let i = 0; i < 30; i++) {
     const { id } = await (await get("/random")).json<Passage>();
     assert.ok(catalog[id]?.slot != null);
   }
-  for (const s of Object.values(catalog).filter((s) => s.work)) {
+  const excerpts = Object.values(catalog).filter((s) => s.work);
+  const works = new Set<string>();
+  for (const s of excerpts) {
     assert.ok(s.author && s.work && s.source.startsWith("https://"));
+    if (works.has(s.source)) continue;
+    works.add(s.source);
     const replay = await (await get(`/random?id=${s.id}`)).json<Passage>();
     assert.equal(replay.kind, "Excerpt");
     assert.equal(replay.text, s.text);

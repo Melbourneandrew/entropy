@@ -2,3 +2,5 @@ Wikipedia excerpts are by Wikipedia contributors. Each reading links to its arti
 
 Creative Commons Attribution-ShareAlike 4.0
 https://creativecommons.org/licenses/by-sa/4.0/
+
+Additional excerpts come from public-domain editions in Project Gutenberg. The reader links each passage to its source edition and credits the author. Spacing and emphasis formatting have been normalized.

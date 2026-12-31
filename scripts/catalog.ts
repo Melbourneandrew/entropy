@@ -26,6 +26,11 @@ const decode = Schema.decodeUnknownSync(
 export type Row = typeof readings.$inferSelect;
 
 export function catalog(): Row[] {
+  const archived = new Set(
+    Schema.decodeUnknownSync(Schema.Array(Schema.String))(
+      JSON.parse(fs.readFileSync("archived.json", "utf8")),
+    ),
+  );
   let nextSlot = 0;
   const ids = new Set<string>();
   return ["library.json", "oddities.json", "readings.json"].flatMap((file) =>
@@ -36,7 +41,7 @@ export function catalog(): Row[] {
       const id = createHash("sha256").update(title).digest("hex").slice(0, 10);
       if (ids.has(id)) throw Error(`Duplicate title ${title}`);
       ids.add(id);
-      const slot = origin === "Wikipedia" ? null : nextSlot++;
+      const slot = origin === "Wikipedia" || archived.has(title) ? null : nextSlot++;
       const wiki = origin === "Wikipedia" || third === undefined;
       const attribution =
         meta ??
