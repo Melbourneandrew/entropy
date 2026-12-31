@@ -17,7 +17,7 @@ function refresh() {
   const active = saved.some((s) => s.id === current?.id);
   $("save").setAttribute("aria-pressed", String(active));
   $("save").title = active ? "Remove from saved" : "Save seed";
-  $("save").setAttribute("aria-label", $("save").title);
+  $("save").textContent = active ? "Unsave" : "Save";
 }
 async function get(path) {
   const res = await fetch(path);
@@ -43,10 +43,7 @@ async function show(id, first = false) {
           ? "?topic=Parables"
           : "";
     let seed = await get("/random" + q);
-    if (!id && current?.id === seed.id)
-      seed = (await get("/random" + q + (q ? "&" : "?") + "count=2")).find(
-        (s) => s.id !== current.id,
-      );
+    if (!id && current?.id === seed.id) seed = await get("/random" + q);
     current = seed;
     $("topic").textContent = seed.topic;
     $("title").textContent = seed.title;
@@ -60,7 +57,7 @@ async function show(id, first = false) {
         : "Aesop’s Fables ↗";
     if (seed.topic === "Parables") $("source").removeAttribute("href");
     else $("source").href = seed.source;
-    print(document.querySelector("canvas"), seed.id);
+    $("seedId").textContent = seed.id;
     history.replaceState(null, "", "/?id=" + seed.id);
     refresh();
   } catch (e) {
@@ -145,10 +142,14 @@ document.querySelectorAll("[data-open]").forEach(
     }),
 );
 refresh();
-get("/topics")
-  .then(({ count, topics }) => {
-    $("count").textContent = count.toLocaleString("en-US");
-    for (const t of topics) $("topics").add(new Option(t, t));
-  })
-  .catch(() => flash("Topic filters are unavailable."));
+$("art").onclick = () => {
+  if (!current) return;
+  const image = document.createElement("canvas");
+  image.width = 1200;
+  image.height = 1320;
+  image.setAttribute("aria-label", current.title);
+  print(image, current.id);
+  $("content").replaceChildren(image);
+  $("dialog").showModal();
+};
 show(new URLSearchParams(location.search).get("id"), true);

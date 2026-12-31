@@ -22,21 +22,19 @@ test("10,000 unique valid passages and matching IDs", () => {
   }
 });
 test("draw, filter and replay", async () => {
-  const topics = (await (await get("/topics")).json()).topics;
-  assert.equal(topics.length, 13);
+  const topics = new Set(Object.values(catalog).map((s) => s.topic));
+  assert.equal(topics.size, 13);
+  assert.equal((await get("/topics")).status, 404);
   for (const t of topics) {
-    const list = await (
-      await get("/random?count=10&topic=" + encodeURIComponent(t))
+    const s = await (
+      await get("/random?topic=" + encodeURIComponent(t))
     ).json();
-    assert.equal(new Set(list.map((s) => s.id)).size, 10);
-    assert.ok(
-      list.every((s) => s.topic === t && s.source.startsWith("https://")),
-    );
-    assert.deepEqual(
-      await (await get("/random?id=" + list[0].id)).json(),
-      list[0],
-    );
+    assert.equal(s.topic, t);
+    assert.ok(s.source.startsWith("https://"));
+    assert.deepEqual(await (await get("/random?id=" + s.id)).json(), s);
   }
+  assert.ok((await (await get("/random")).json()).text);
+  assert.equal((await get("/random?count=2")).status, 400);
   assert.match(await (await get("/random?format=text")).text(), /https:/);
 });
 test("limits, privacy, aliases", async () => {

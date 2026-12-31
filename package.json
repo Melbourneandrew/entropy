@@ -16,9 +16,7 @@
   "author": "",
   "type": "module",
   "devDependencies": {
-    "@fontsource-variable/dm-sans": "^6.0.2",
-    "@fontsource-variable/source-serif-4": "^6.0.3",
-    "@fontsource/ibm-plex-mono": "^6.0.2",
+    "@fontsource-variable/libre-franklin": "^6.0.2",
     "prettier": "^3.10.3",
     "wrangler": "^4.177.0"
   },

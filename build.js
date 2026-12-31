@@ -4,18 +4,27 @@ const rows = JSON.parse(fs.readFileSync("library.json"));
 fs.rmSync("dist", { recursive: true, force: true });
 fs.mkdirSync("dist", { recursive: true });
 fs.cpSync("public", "dist", { recursive: true });
-for (const [dir, font] of [
-  ["-variable/dm-sans", "dm-sans-latin-wght"],
-  ["-variable/source-serif-4", "source-serif-4-latin-wght"],
-  ["/ibm-plex-mono", "ibm-plex-mono-latin-500"],
-]) {
-  const src = "node_modules/@fontsource" + dir;
-  fs.copyFileSync(
-    src + "/files/" + font + "-normal.woff2",
-    "dist/" + font + ".woff2",
-  );
-  fs.copyFileSync(src + "/LICENSE", "dist/" + font + ".txt");
-}
+const font = "node_modules/@fontsource-variable/libre-franklin";
+fs.copyFileSync(
+  font + "/files/libre-franklin-latin-wght-normal.woff2",
+  "dist/franklin.woff2",
+);
+fs.copyFileSync(font + "/LICENSE", "dist/franklin.txt");
+const options = [...new Set(rows.map((r) => r[1]))]
+  .sort()
+  .map(
+    (t) =>
+      "<option>" +
+      t.replaceAll("&", "&amp;").replaceAll("<", "&lt;") +
+      "</option>",
+  )
+  .join("");
+fs.writeFileSync(
+  "dist/index.html",
+  fs
+    .readFileSync("public/index.html", "utf8")
+    .replace("<!--topics-->", options),
+);
 const catalog = {};
 
 for (const [title, topic, text] of rows) {

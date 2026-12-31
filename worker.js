@@ -11,12 +11,6 @@ const headers = {
 };
 const json = (result, status = 200, extra = {}) =>
   Response.json(result, { status, headers: { ...headers, ...extra } });
-function draw(pool, n) {
-  const result = new Set();
-  while (result.size < n)
-    result.add(pool[Math.floor(Math.random() * pool.length)]);
-  return [...result];
-}
 function load(id) {
   const seed = lookup[id];
   const attribution =
@@ -47,7 +41,6 @@ export default {
       q = u.searchParams;
     if (!["GET", "HEAD"].includes(req.method))
       return json({ error: "GET only" }, 405, { Allow: "GET, HEAD" });
-    if (path === "/topics") return json({ count: ids.length, topics });
     if (path === "/random") {
       const { success } = await env.LIMIT.limit({
         key: req.headers.get("CF-Connecting-IP") || "local",
@@ -57,40 +50,31 @@ export default {
           "Retry-After": "60",
         });
       const topic = q.get("topic"),
-        id = q.get("id"),
-        n = Number(q.get("count") ?? 1);
+        id = q.get("id");
       if (
-        !Number.isInteger(n) ||
-        n < 1 ||
-        n > 10 ||
         (topic !== null && !topics.includes(topic)) ||
-        (id !== null &&
-          (!Object.hasOwn(lookup, id) || n !== 1 || topic !== null)) ||
+        (id !== null && (!Object.hasOwn(lookup, id) || topic !== null)) ||
         [...q.keys()].some(
-          (k) => !["id", "topic", "count", "format"].includes(k),
+          (k) =>
+            !["id", "topic", "format"].includes(k) || q.getAll(k).length !== 1,
         ) ||
         !["text", "json"].includes(q.get("format") ?? "json")
       )
         return json(
           {
             error:
-              "Use count 1–10 and optional topic from /topics, or a valid id. Format is json or text.",
+              "Use an optional topic or a seed id. Format is json or text.",
+            topics,
           },
           400,
         );
-      const picks = id
-        ? [id]
-        : draw(topic ? ids.filter((k) => lookup[k].topic === topic) : ids, n);
-      const seeds = picks.map(load);
+      const pool = topic ? ids.filter((k) => lookup[k].topic === topic) : ids;
+      const s = load(id ?? pool[Math.floor(Math.random() * pool.length)]);
       if (q.get("format") === "text")
         return new Response(
-          seeds
-            .map((s) =>
-              [s.title, s.text, s.author, s.source, s.license, s.changes]
-                .filter(Boolean)
-                .join("\n"),
-            )
-            .join("\n\n"),
+          [s.title, s.text, s.author, s.source, s.license, s.changes]
+            .filter(Boolean)
+            .join("\n"),
           {
             headers: {
               ...headers,
@@ -98,7 +82,7 @@ export default {
             },
           },
         );
-      return json(n === 1 ? seeds[0] : seeds);
+      return json(s);
     }
     if (["/skill.md", "/SKILL.md", "/llms.txt"].includes(path)) {
       const md = await env.ASSETS.fetch(new URL("/skill.md", u));

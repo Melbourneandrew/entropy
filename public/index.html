@@ -13,97 +13,73 @@
     <script type="module" src="/app.js"></script>
   </head>
   <body>
-    <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
-      <symbol id="mark" viewBox="0 0 24 24">
-        <path d="M6 21V4Q6 3 7 3H17Q18 3 18 4V21L12 17Z" />
-      </symbol>
-      <symbol id="copy" viewBox="0 0 24 24">
-        <rect x="8" y="8" width="12" height="13" rx="2" />
-        <path d="M15 5V4Q15 2 13 2H5Q3 2 3 4V14Q3 16 5 16" />
-      </symbol>
-      <symbol id="shuffle" viewBox="0 0 24 24">
-        <path
-          d="M3 6H5C11 6 13 18 18 18H22M19 15L22 18L19 21M3 18H5Q8 18 10 14M14 9Q16 6 18 6H22M19 3L22 6L19 9"
-        />
-      </symbol>
-      <symbol id="arrow" viewBox="0 0 24 24">
-        <path d="M5 19L19 5H6M19 5V18" />
-      </symbol>
-    </svg>
     <header>
-      <a class="brand" href="/"><img src="/icon.svg" alt="" />Entropy</a>
+      <div class="masthead">
+        <a class="site-name" href="/">Entropy</a>
+        <p class="masthead-copy">
+          Random context for<br />
+          humans and agents
+        </p>
+      </div>
       <nav>
-        <button data-open="about">About</button
-        ><button data-open="saved">
-          <svg><use href="#mark" /></svg>Saved <span id="total">0</span></button
-        ><button data-open="agents">
-          For agents <svg><use href="#arrow" /></svg>
-        </button>
+        <a aria-current="page" href="/">Random seed</a
+        ><button data-open="saved">Saved (<span id="total">0</span>)</button
+        ><button data-open="about">About</button
+        ><button data-open="agents">For agents</button>
       </nav>
     </header>
     <main>
-      <div class="bar">
-        <div class="picker">
-          <svg viewBox="0 0 24 24">
-            <path d="M3 6H9M13 6H21M3 17H14M18 17H21" />
-            <circle cx="11" cy="6" r="2" />
-            <circle cx="16" cy="17" r="2" /></svg
-          ><select id="topics" aria-label="Filter by topic">
-            <option value="">All topics</option></select
-          ><span>⌄</span>
-        </div>
-        <div class="count"><span id="count"></span> SEEDS</div>
+      <div class="section-heading">
+        <h2>10,000 seeds</h2>
+        <select id="topics" aria-label="Filter by topic">
+          <option value="">All topics</option>
+          <!--topics-->
+        </select>
       </div>
-      <article>
-        <div class="visual">
-          <canvas
-            width="1200"
-            height="1320"
-            aria-label="Generative landscape unique to this seed"
-          ></canvas>
+      <article aria-live="polite">
+        <div class="eyebrow">
+          <span id="topic">Entropy</span> · <span id="seedId"></span>
         </div>
-        <section>
-          <div id="reading" aria-live="polite">
-            <div class="eyebrow"><i></i><span id="topic">Entropy</span></div>
-            <h1 id="title">Drawing a seed…</h1>
-            <p id="text"></p>
-            <div class="source">
-              <a id="source" target="_blank" rel="noopener"></a
-              ><a
-                id="license"
-                href="https://creativecommons.org/licenses/by-sa/4.0/"
-                target="_blank"
-                rel="noopener"
-                title="Shortened excerpt from Wikipedia contributors"
-                >CC BY-SA 4.0</a
-              >
-            </div>
-          </div>
-          <div class="buttons">
-            <button id="next">
-              <svg><use href="#shuffle" /></svg>Shuffle <kbd>Space</kbd></button
-            ><button id="copyText" title="Copy seed" aria-label="Copy seed">
-              <svg><use href="#copy" /></svg></button
-            ><button id="save" title="Save seed" aria-label="Save seed">
-              <svg><use href="#mark" /></svg></button
-            ><button id="share" title="Copy link" aria-label="Copy link">
-              <svg viewBox="0 0 24 24">
-                <path
-                  d="M10 14L14 10M8 12L5 15A4 4 0 0 0 11 21L14 18M16 12L19 9A4 4 0 0 0 13 3L10 6"
-                />
-              </svg>
-            </button>
-          </div>
-        </section>
+        <h1 id="title">Drawing a seed…</h1>
+        <p id="text"></p>
+        <div class="source">
+          <a id="source" target="_blank" rel="noopener"></a>
+          <a
+            hidden
+            id="license"
+            href="https://creativecommons.org/licenses/by-sa/4.0/"
+            >CC BY-SA 4.0</a
+          >
+        </div>
       </article>
-      <footer>
-        <span>Random context for humans &amp; agents</span
-        ><button id="curl" title="Copy API command">
-          <b>$</b> curl entropy.melbourneandrew.com/random
-          <svg><use href="#copy" /></svg>
-        </button>
-      </footer>
+      <div class="actions">
+        <button id="next" title="Shuffle (Space)">Shuffle ↻</button
+        ><button id="copyText">Copy text</button><button id="save">Save</button
+        ><button id="share">Copy link</button
+        ><button id="art">View print</button>
+      </div>
+      <section>
+        <div class="section-heading">
+          <h2>For agents</h2>
+          <a href="/skill.md">skill.md ↗</a>
+        </div>
+        <p>
+          Give each agent a different passage before asking it the same
+          question.
+        </p>
+        <div class="command">
+          <code>curl https://entropy.melbourneandrew.com/random</code
+          ><button id="curl">Copy</button>
+        </div>
+      </section>
     </main>
+    <footer>
+      <span>Entropy</span>
+      <div>
+        <a href="/random">API</a> · <a href="/llms.txt">llms.txt</a> ·
+        <a href="https://simplrepos.com/melbourneandrew/entropy">Source ↗</a>
+      </div>
+    </footer>
     <dialog id="dialog">
       <form method="dialog"><button aria-label="Close">×</button></form>
       <div id="content"></div>
@@ -144,12 +120,8 @@
         No key required.
       </p>
       <p>
-        <a href="/random?count=5" target="_blank">?count=5</a> draws distinct
-        seeds (up to 10).<br /><a href="/random?format=text" target="_blank"
-          >?format=text</a
-        >
-        returns plain text.<br /><a href="/topics" target="_blank">/topics</a>
-        lists filters for
+        <a href="/random?format=text">?format=text</a> returns plain text.<br />Filter
+        by the exact topic name, e.g.
         <a href="/random?topic=Parables" target="_blank">?topic=Parables</a
         >.<br />Use <strong>?id=</strong> with a returned ID to replay it.
       </p>
