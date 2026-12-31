@@ -72,7 +72,7 @@ export default {
         },
       });
     }
-    if (!/^\/(?:|app\.js|style\.css|robots\.txt|[a-z0-9-]+\.(?:woff2|txt))$/.test(path))
+    if (!/^\/(?:|about|app\.js|style\.css|robots\.txt|[a-z0-9-]+\.(?:woff2|txt))$/.test(path))
       return json({ error: "Not found" }, 404);
     const res = await env.ASSETS.fetch(req);
     const h = new Headers(res.headers);

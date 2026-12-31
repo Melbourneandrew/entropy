@@ -104,6 +104,7 @@ p {
   cursor: pointer;
 }
 #next:hover {
+  text-decoration: none;
   filter: brightness(0.9);
 }
 button:disabled {
@@ -144,44 +145,16 @@ button {
   border: 0;
   padding: 0;
 }
-#about:hover,
-dialog a {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
-dialog {
-  width: min(28rem, calc(100% - 5rem));
-  background: var(--paper);
+nav [aria-current="page"] {
   color: var(--ink);
-  padding: 1.65rem;
-  border-radius: 1rem;
-  border: 1px solid var(--line);
 }
-dialog::backdrop {
-  background: #0007;
-}
-dialog form {
-  float: right;
-}
-dialog button {
-  font-size: 1.6rem;
-  line-height: 1;
-  width: 2rem;
-}
-dialog h2 {
-  margin: 0;
-  letter-spacing: -0.025em;
-}
-dialog p {
-  font:
-    1rem / 1.55 "Geist",
-    sans-serif;
-  margin: 1rem 0 0;
-}
-dialog a {
+.about a {
   font-size: inherit;
   color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--muted);
 }
+
 .credits {
   font-size: 0.875rem;
   color: var(--muted);
@@ -203,13 +176,12 @@ dialog a {
     grid-row: 1;
     padding: 0.55rem 0.8rem;
   }
-  #about,
-  nav a {
+  nav a:not(#next) {
     grid-row: 2;
     grid-column: 1;
     justify-self: start;
   }
-  nav a {
+  #about + a {
     margin-left: 4rem;
   }
   main {

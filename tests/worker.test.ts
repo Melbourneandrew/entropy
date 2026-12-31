@@ -186,3 +186,18 @@ test("reject ambiguous requests even if the ID is valid", async () => {
     assert.equal((await get(`/random?${q}`)).status, 400, q);
   }
 });
+test("About has a standalone route and the agent example returns text", async () => {
+  const home = fs.readFileSync("dist/index.html", "utf8");
+  assert.match(home, /href="\/about"/);
+  assert.doesNotMatch(home, /<dialog/);
+  const page = await get("/about", {
+    ...env,
+    ASSETS: { fetch: async () => new Response(fs.readFileSync("dist/about.html", "utf8")) },
+  });
+  assert.match(await page.text(), /<h1>About Entropy<\/h1>/);
+  const guide = await (await get("/skill.md")).text();
+  assert.match(guide, /random\?format=text/);
+  const passage = await get("/random?format=text&id=b17ca534b4");
+  assert.match(passage.headers.get("content-type") ?? "", /^text\/plain/);
+  assert.match(await passage.text(), /The disappearing socks/);
+});

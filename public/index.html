@@ -6,7 +6,7 @@
     <title>Entropy — Random context for agents</title>
     <meta
       name="description"
-      content="Give each AI agent a different starting point for the same question. GET https://entropy.melbourneandrew.com/random for one passage per agent."
+      content="Random passages to help agents explore unexpected connections. GET https://entropy.melbourneandrew.com/random?format=text"
     />
 
     <link
@@ -25,7 +25,7 @@
         <a href="/">Entropy</a><span>Random context for agents</span>
       </div>
       <nav>
-        <button id="about" aria-haspopup="dialog">About</button>
+        <a id="about" href="/about">About</a>
         <a href="/skill.md">For agents</a>
         <button id="next" title="Shuffle (Space)">
           <svg
@@ -48,11 +48,9 @@
     </header>
     <main>
       <noscript
-        >Give each agent a different starting point for the same question. Fetch
-        one passage per agent from
-        <a href="/random">https://entropy.melbourneandrew.com/random</a>. Use
-        the text as inspiration before the task.
-        <a href="/llms.txt">Agent instructions</a></noscript
+        >Entropy gives agents random context to spark unexpected connections.
+        <a href="/random?format=text">Get one passage in plain text</a> or read
+        the <a href="/llms.txt">agent guide</a>.</noscript
       >
       <article aria-live="polite" aria-atomic="true">
         <h1 id="title"></h1>
@@ -63,36 +61,5 @@
       </article>
       <span role="status" id="notice"></span>
     </main>
-    <dialog id="info" aria-labelledby="about-title">
-      <form method="dialog"><button aria-label="Close">×</button></form>
-      <h2 id="about-title">About Entropy</h2>
-      <p>
-        Ask five agents the same question and you may get five versions of the
-        same answer. Entropy gives each one a different passage to read first.
-      </p>
-      <p>
-        For example, a story about two clocks that disagree might make an agent
-        designing a calendar ask whose time matters.
-      </p>
-      <p>
-        Try it with <a href="/random">one random passage</a> per agent. Keep the
-        question the same and compare the ideas you get back.
-      </p>
-      <p class="credits">
-        Readings include
-        <a href="https://en.wikipedia.org/wiki/Wikipedia:Unusual_articles"
-          >Wikipedia oddities</a
-        >, Gwern’s essays, Shakespeare, old stories, original parables and
-        excerpts from NASA and intelligence archives.
-      </p>
-      <p class="credits">
-        Wikipedia excerpts by Wikipedia contributors are shortened, with
-        parenthetical details removed, and shared under
-        <a href="https://creativecommons.org/licenses/by-sa/4.0/"
-          >CC BY-SA 4.0</a
-        >.
-        <a href="https://simplrepos.com/melbourneandrew/entropy">Source code</a>
-      </p>
-    </dialog>
   </body>
 </html>
