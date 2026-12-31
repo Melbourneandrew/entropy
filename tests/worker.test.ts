@@ -37,14 +37,6 @@ before(async () => {
 const env: Bindings = {
   DB: db,
   LIMIT: { limit: async () => ({ success: true }) },
-  ASSETS: {
-    fetch: async (input) =>
-      new Response(
-        fs.readFileSync(
-          `dist${new URL(typeof input === "string" ? input : input.url).pathname.replace(/^\/$/, "/index.html")}`,
-        ),
-      ),
-  },
 };
 const get = (path: string, e: Bindings = env) =>
   worker.fetch(new Request(`https://entropy.melbourneandrew.com${path}`), e);
@@ -63,57 +55,48 @@ test("Unique valid passages and matching IDs", () => {
 });
 test("draw and replay without categories", async () => {
   assert.equal((await get("/topics")).status, 404);
-  const rejected = await get("/random?topic=NASA");
+  const rejected = await get("/?format=json&topic=NASA");
   assert.equal(rejected.status, 400);
   assert.doesNotMatch(await rejected.text(), /topic/i);
-  const s = await (await get("/random")).json<Passage>();
+  const s = await (await get("/?format=json")).json<Passage>();
   assert.ok(s.source.startsWith("https://"));
   assert.ok(!("topic" in s));
-  assert.deepEqual(await (await get(`/random?id=${s.id}`)).json<Passage>(), s);
-  assert.equal((await get("/random?count=2")).status, 400);
-  assert.match(await (await get("/random?format=text")).text(), /https:/);
+  assert.deepEqual(await (await get(`/?format=json&id=${s.id}`)).json<Passage>(), s);
+  assert.equal((await get("/?format=json&count=2")).status, 400);
+  assert.match(await (await get("/?format=text")).text(), /https:/);
 });
-test("root formats share the same reading and validation as /random", async () => {
+test("root formats replay the same reading and reject invalid formats", async () => {
   const res = await get("/?format=json");
   assert.match(res.headers.get("content-type") ?? "", /^application\/json/);
   const reading = await res.json<Passage>();
   const id = reading.id;
-  assert.deepEqual(await (await get(`/random?id=${id}`)).json(), reading);
+  assert.deepEqual(await (await get(`/?format=json&id=${id}`)).json(), reading);
   const text = await get(`/?id=${id}&format=text`);
-  assert.equal(await text.text(), await (await get(`/random?format=text&id=${id}`)).text());
+  assert.ok((await text.text()).includes(reading.text));
+  assert.equal((await get("/random")).status, 404);
   for (const query of ["format=", "format=xml", "format=json&format=text", "format=text&count=2"])
     assert.equal((await get(`/?${query}`)).status, 400);
 });
 test("limits, privacy, aliases", async () => {
   for (const path of ["?count=0", "?count=11", "?id=constructor", "?topic=unknown", "?count=1.1"])
-    assert.equal((await get(`/random${path}`)).status, 400);
+    assert.equal((await get(`/${path}&format=json`)).status, 400);
   assert.equal((await get("/_private/00.json")).status, 404);
   assert.equal(
-    (await get("/random", { ...env, LIMIT: { limit: async () => ({ success: false }) } })).status,
+    (await get("/?format=json", { ...env, LIMIT: { limit: async () => ({ success: false }) } }))
+      .status,
     429,
   );
-  for (const path of ["/llm.txt", "/llms.txt", "/skill.md", "/SKILL.md"])
-    assert.equal(await (await get(path)).text(), fs.readFileSync("public/skill.md", "utf8"));
+  const skill = fs.readFileSync("public/skill.md", "utf8");
+  for (const name of ["llm.txt", "llms.txt", "skill.md"])
+    assert.equal(fs.readFileSync(`dist/${name}`, "utf8"), skill);
+  assert.equal(await (await get("/SKILL.md")).text(), skill);
+  assert.ok(!fs.existsSync("dist/index.html"));
 });
 test("HTML permits browser annotation styles while attributes and scripts remain restricted", async () => {
-  const assets: Bindings = {
-    ...env,
-    ASSETS: {
-      fetch: async (req) =>
-        new Response("", {
-          headers: {
-            "Content-Type":
-              new URL(typeof req === "string" ? req : req.url).pathname === "/"
-                ? "text/html; charset=utf-8"
-                : "text/css",
-          },
-        }),
-    },
-  };
   for (const method of ["GET", "HEAD"]) {
     const response = await worker.fetch(
       new Request("https://entropy.melbourneandrew.com/", { method }),
-      assets,
+      env,
     );
     const csp = response.headers.get("Content-Security-Policy") ?? "";
     assert.match(csp, /style-src-elem 'self' 'unsafe-inline'/);
@@ -121,10 +104,6 @@ test("HTML permits browser annotation styles while attributes and scripts remain
     assert.match(csp, /default-src 'self';/);
     assert.equal(csp.match(/unsafe-inline/g)?.length, 1);
   }
-  assert.doesNotMatch(
-    (await get("/style.css", assets)).headers.get("Content-Security-Policy") ?? "",
-    /unsafe-inline/,
-  );
 });
 test("agents can discover the task and endpoint without executing scripts", async () => {
   const md = await worker.fetch(
@@ -135,12 +114,12 @@ test("agents can discover the task and endpoint without executing scripts", asyn
   );
   assert.match(md.headers.get("content-type") ?? "", /text\/markdown/);
   assert.equal(await md.text(), fs.readFileSync("public/skill.md", "utf8"));
-  const html = fs.readFileSync("dist/index.html", "utf8");
+  const html = fs.readFileSync("public/index.html", "utf8");
   for (const label of ["Random context for agents", "/llms.txt", "/skill.md", "/?format=text"])
     assert.ok(html.includes(label));
 });
 test("default draws skip general entries while old links retain credit", async () => {
-  const legacy = await (await get("/random?id=f4ccae29e1")).json<Passage>();
+  const legacy = await (await get("/?format=json&id=f4ccae29e1")).json<Passage>();
   assert.equal(legacy.title, "Running");
   assert.equal(legacy.author, "Wikipedia contributors");
   assert.ok(legacy.license);
@@ -154,7 +133,7 @@ test("default draws skip general entries while old links retain credit", async (
   for (const title of archived) assert.ok(retired.has(title), title);
   assert.ok(retired.has("Exploding whale"));
   for (let i = 0; i < 30; i++) {
-    const { id } = await (await get("/random")).json<Passage>();
+    const { id } = await (await get("/?format=json")).json<Passage>();
     assert.ok(catalog[id]?.slot != null);
   }
   const excerpts = Object.values(catalog).filter((s) => s.work);
@@ -163,16 +142,16 @@ test("default draws skip general entries while old links retain credit", async (
     assert.ok(s.author && s.work && s.source.startsWith("https://"));
     if (works.has(s.source)) continue;
     works.add(s.source);
-    const replay = await (await get(`/random?id=${s.id}`)).json<Passage>();
+    const replay = await (await get(`/?format=json&id=${s.id}`)).json<Passage>();
     assert.equal(replay.kind, "Excerpt");
     assert.equal(replay.text, s.text);
   }
 });
 test("Heuer replay returns the source passage and page", async () => {
-  const s = await (await get("/random?id=416d8c7a83")).json<Passage>();
+  const s = await (await get("/?format=json&id=416d8c7a83")).json<Passage>();
   assert.match(s.text, /the greater the initial blur/);
   assert.match(s.source, /#page=42$/);
-  assert.doesNotMatch(fs.readFileSync("dist/index.html", "utf8"), /summary/i);
+  assert.doesNotMatch(fs.readFileSync("public/index.html", "utf8"), /summary/i);
 });
 test("D1 has every reading and contiguous slots for indexed draws", async () => {
   const row = await db
@@ -196,24 +175,20 @@ test("reject ambiguous requests even if the ID is valid", async () => {
     "format=html",
     "topic=CIA&extra=true",
   ]) {
-    assert.equal((await get(`/random?${q}`)).status, 400, q);
+    assert.equal((await get(`/?${q.includes("format=") ? q : "format=json&" + q}`)).status, 400, q);
   }
 });
 test("About has a standalone route and the agent example returns text", async () => {
-  const home = fs.readFileSync("dist/index.html", "utf8");
+  const home = fs.readFileSync("public/index.html", "utf8");
   assert.match(home, /href="\/about"/);
   assert.doesNotMatch(home, /<dialog/);
-  const page = await get("/about", {
-    ...env,
-    ASSETS: { fetch: async () => new Response(fs.readFileSync("dist/about.html", "utf8")) },
-  });
-  const about = await page.text();
+  const about = fs.readFileSync("dist/about.html", "utf8");
   assert.ok(about.includes(`${activeCount.toLocaleString("en-US")} distinct passages`));
   for (const [, id] of about.matchAll(/href="\/\?id=([a-f0-9]+)"/g)) {
     assert.ok(id && catalog[id]?.slot != null);
   }
   assert.match(about, /<h1>About Entropy<\/h1>/);
-  const guide = await (await get("/skill.md")).text();
+  const guide = fs.readFileSync("dist/skill.md", "utf8");
   assert.ok(guide.includes("https://entropy.melbourneandrew.com/?format=text"));
   assert.doesNotMatch(guide, /\/random/);
   assert.doesNotMatch(guide, /\b(you|your|topics?)\b/i);

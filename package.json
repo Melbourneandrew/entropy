@@ -13,7 +13,7 @@
     "db:generate": "drizzle-kit generate",
     "db:local": "wrangler d1 migrations apply DB --local && wrangler d1 execute DB --local --file=.cache/catalog.sql",
     "db:remote": "wrangler d1 migrations apply DB --remote && wrangler d1 execute DB --remote --file=.cache/catalog.sql",
-    "verify": "npm run lint && npm run types && npm run check && npm test && wrangler deploy --dry-run",
+    "verify": "npm run lint && npm run types && npm test && npm run check && wrangler deploy --dry-run",
     "deploy": "npm run verify && wrangler deploy",
     "deploy:catalog": "npm run verify && npm run db:remote && wrangler deploy"
   },

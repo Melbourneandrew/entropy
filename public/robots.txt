@@ -9,7 +9,6 @@ User-agent: MJ12bot
 Disallow: /
 
 User-agent: *
-Disallow: /random
 Disallow: /*?*format=
 Disallow: /_private/
 Disallow: /*?id=

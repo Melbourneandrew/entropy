@@ -1,0 +1,14 @@
+/*
+  X-Content-Type-Options: nosniff
+
+/about
+  Content-Security-Policy: default-src 'self'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'; style-src 'self'; style-src-elem 'self' 'unsafe-inline'
+
+/skill.md
+  Content-Type: text/markdown; charset=utf-8
+
+/llms.txt
+  Content-Type: text/markdown; charset=utf-8
+
+/llm.txt
+  Content-Type: text/markdown; charset=utf-8
