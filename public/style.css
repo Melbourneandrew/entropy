@@ -1,12 +1,6 @@
 @font-face {
-  font-family: "DM Sans";
-  src: url("/dm-sans.woff2");
-  font-weight: 100 1000;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Libre Franklin";
-  src: url("/franklin.woff2");
+  font-family: "Geist";
+  src: url("/geist.woff2");
   font-weight: 100 900;
   font-display: swap;
 }
@@ -31,7 +25,7 @@ body {
   background: var(--paper);
   color: var(--ink);
   font:
-    16px / 1.6 "DM Sans",
+    16px / 1.6 "Geist",
     Arial,
     sans-serif;
   width: min(44rem, calc(100% - 2.75rem));
@@ -75,7 +69,7 @@ h1 {
 }
 p {
   font:
-    400 clamp(1.125rem, 2.45vw, 1.31rem) / 1.64 "Libre Franklin",
+    400 clamp(1.125rem, 2.45vw, 1.31rem) / 1.64 "Geist",
     Arial,
     sans-serif;
   letter-spacing: -0.012em;
@@ -96,12 +90,15 @@ p {
   text-decoration-color: currentColor;
 }
 #next {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
   margin: 0;
   border: none;
   border-radius: 0.6rem;
   padding: 0.6rem 1rem;
   font:
-    560 0.925rem "DM Sans",
+    560 0.925rem "Geist",
     sans-serif;
   background: var(--action);
   color: white;
@@ -178,7 +175,7 @@ dialog h2 {
 }
 dialog p {
   font:
-    1rem / 1.55 "DM Sans",
+    1rem / 1.55 "Geist",
     sans-serif;
   margin: 1rem 0 0;
 }

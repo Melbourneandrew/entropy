@@ -26,8 +26,7 @@
   "type": "module",
   "devDependencies": {
     "@biomejs/biome": "^2.6.8",
-    "@fontsource-variable/dm-sans": "^6.0.2",
-    "@fontsource-variable/libre-franklin": "^6.0.2",
+    "@fontsource-variable/geist": "^6.0.2",
     "@types/node": "^26.6.12",
     "drizzle-kit": "^0.31.11",
     "prettier": "^3.10.3",
