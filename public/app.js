@@ -1,40 +1,5 @@
-const $ = (id) => document.getElementById(id);
-const next = $("next");
-$("title").textContent = "Drawing a seed…";
-let current;
-async function show(id) {
-  if (next.disabled) return;
-  next.disabled = true;
-  $("notice").textContent = "";
-  try {
-    const query = id ? `?id=${encodeURIComponent(id)}` : "";
-    const res = await fetch(`/random${query}`);
-    if (!res.ok) throw new Error(String(res.status));
-    const seed = await res.json();
-    current = seed.id;
-    $("title").textContent = seed.title;
-    $("text").textContent = seed.text;
-    $("source").textContent =
-      seed.work ??
-      (seed.license
-        ? `Wikipedia · ${seed.title}`
-        : seed.author === "Entropy"
-          ? "Original parable"
-          : "Aesop’s Fables");
-    $("source").href = seed.source;
-    $("author").textContent =
-      seed.author && seed.author !== "Wikipedia contributors" ? ` · ${seed.author}` : "";
-    $("attribution").hidden = false;
-    history.replaceState(null, "", `/?id=${seed.id}`);
-  } catch (e) {
-    if (!current) $("title").textContent = "Couldn’t load this reading";
-    $("notice").textContent =
-      e.message === "429" ? "Please wait a minute before shuffling again." : "Try shuffling again.";
-  } finally {
-    next.disabled = false;
-  }
-}
-next.onclick = () => show();
+const passage = document.querySelector("article");
+if (passage?.dataset.id) history.replaceState(null, "", `/?id=${passage.dataset.id}`);
 document.addEventListener("keydown", (e) => {
   if (
     e.code === "Space" &&
@@ -48,7 +13,6 @@ document.addEventListener("keydown", (e) => {
     !e.shiftKey
   ) {
     e.preventDefault();
-    show();
+    document.getElementById("next").click();
   }
 });
-show(new URLSearchParams(location.search).get("id"));

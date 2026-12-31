@@ -27,7 +27,7 @@
       <nav>
         <a id="about" href="/about">About</a>
         <a href="/skill.md">For agents</a>
-        <button id="next" title="Shuffle (Space)">
+        <a href="/" id="next" title="Shuffle (Space)">
           <svg
             aria-hidden="true"
             width="18"
@@ -43,23 +43,11 @@
               d="M3 6H5C11 6 13 18 18 18H22M19 15L22 18L19 21M3 18H5Q8 18 10 14M14 9Q16 6 18 6H22M19 3L22 6L19 9"
             /></svg
           >Shuffle
-        </button>
+        </a>
       </nav>
     </header>
     <main>
-      <noscript
-        >Entropy gives agents random context to spark unexpected connections.
-        <a href="/random?format=text">Get one passage in plain text</a> or read
-        the <a href="/llms.txt">agent guide</a>.</noscript
-      >
-      <article aria-live="polite" aria-atomic="true">
-        <h1 id="title"></h1>
-        <p id="text"></p>
-        <div class="source" id="attribution" hidden>
-          <a id="source"></a><span id="author"></span>
-        </div>
-      </article>
-      <span role="status" id="notice"></span>
+      <!-- passage -->
     </main>
   </body>
 </html>

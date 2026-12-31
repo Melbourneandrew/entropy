@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import test, { after, before } from "node:test";
 import { getPlatformProxy } from "wrangler";
+import { renderReader } from "../src/modules/reader.ts";
 
 type Passage = {
   id: string;
@@ -38,7 +39,9 @@ const env: Bindings = {
   ASSETS: {
     fetch: async (input) =>
       new Response(
-        fs.readFileSync(`dist${new URL(typeof input === "string" ? input : input.url).pathname}`),
+        fs.readFileSync(
+          `dist${new URL(typeof input === "string" ? input : input.url).pathname.replace(/^\/$/, "/index.html")}`,
+        ),
       ),
   },
 };
@@ -129,7 +132,7 @@ test("default draws skip general entries while old links retain credit", async (
   assert.equal(legacy.title, "Running");
   assert.equal(legacy.author, "Wikipedia contributors");
   assert.ok(legacy.license);
-  assert.equal(Object.values(catalog).filter((s) => s.slot !== null).length, 335);
+  assert.equal(Object.values(catalog).filter((s) => s.slot !== null).length, 336);
   for (let i = 0; i < 30; i++) {
     const { id } = await (await get("/random")).json<Passage>();
     assert.ok(catalog[id]?.slot != null);
@@ -153,7 +156,7 @@ test("D1 has every reading and contiguous slots for indexed draws", async () => 
       "SELECT min(slot) AS start,max(slot) AS end,count(slot) AS active,count(*) AS total FROM passages",
     )
     .first();
-  assert.deepEqual(row, { start: 0, end: 334, active: 335, total: Object.keys(catalog).length });
+  assert.deepEqual(row, { start: 0, end: 335, active: 336, total: Object.keys(catalog).length });
 });
 test("reject ambiguous requests even if the ID is valid", async () => {
   for (const q of [
@@ -182,4 +185,39 @@ test("About has a standalone route and the agent example returns text", async ()
   const passage = await get("/random?format=text&id=b17ca534b4");
   assert.match(passage.headers.get("content-type") ?? "", /^text\/plain/);
   assert.match(await passage.text(), /The disappearing socks/);
+});
+test("the first response includes the complete reading with no client fetch", async () => {
+  for (const path of ["/", "/?id=18f2265b13", "/?id=b018c9fe0c"]) {
+    const res = await get(path);
+    assert.equal(res.status, 200);
+    assert.equal(res.headers.get("cache-control"), "no-store");
+    const html = await res.text();
+    const id = html.match(/data-id="([a-f0-9]{10})"/)?.[1];
+    assert.ok(id);
+    if (path !== "/") assert.equal(path, `/?id=${id}`);
+    assert.match(html, /<h1 id="title">[^<]+<\/h1>/);
+    assert.match(html, /<p id="text">[^<]+<\/p>/);
+    assert.match(html, /id="source" href="https:/);
+  }
+  assert.doesNotMatch(fs.readFileSync("dist/app.js", "utf8"), /fetch\(|Drawing a seed/);
+  assert.equal(
+    (await get("/", { ...env, LIMIT: { limit: async () => ({ success: false }) } })).status,
+    429,
+  );
+});
+test("passages remain text in the server-rendered page", () => {
+  const reading = {
+    id: "1234567890",
+    title: "<script>",
+    text: "A & B </p> $&",
+    source: "https://example.org/",
+    author: "<author>",
+  };
+  const html = renderReader("<!-- passage -->", reading);
+  assert.ok(html.includes("A &amp; B &lt;/p&gt; $&"));
+  assert.ok(html.includes("&lt;script&gt;"));
+  assert.ok(html.includes("&lt;author&gt;"));
+  assert.throws(() =>
+    renderReader("<!-- passage -->", { ...reading, source: "javascript:void(0)" }),
+  );
 });

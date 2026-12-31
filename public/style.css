@@ -5,6 +5,9 @@
   font-display: swap;
 }
 :root {
+  scrollbar-gutter: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--muted) transparent;
   color-scheme: light dark;
   --ink: #1a1b18;
   --paper: #fafaf7;
@@ -21,6 +24,25 @@
     --action: #3456e7;
   }
 }
+@supports selector(::-webkit-scrollbar) {
+  :root {
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+  }
+  ::-webkit-scrollbar {
+    width: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--line);
+    border-radius: 6px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--muted);
+  }
+}
 body {
   background: var(--paper);
   color: var(--ink);
@@ -29,7 +51,7 @@ body {
     Arial,
     sans-serif;
   width: min(44rem, calc(100% - 2.75rem));
-  margin: clamp(1.25rem, 5vh, 3.5rem) auto;
+  margin: clamp(1rem, 2.5vh, 1.6rem) auto;
 }
 header {
   display: flex;
@@ -56,7 +78,7 @@ a[href]:hover {
   text-decoration: none;
 }
 main {
-  margin: clamp(3.25rem, 10vh, 7rem) 0;
+  margin: clamp(2rem, 4.5vh, 3rem) 0;
   overflow-wrap: anywhere;
 }
 h1 {
@@ -107,22 +129,10 @@ p {
   text-decoration: none;
   filter: brightness(0.9);
 }
-button:disabled {
-  opacity: 0.65;
-}
 :focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 4px;
 }
-button:focus-visible {
-  outline-color: var(--ink);
-}
-#notice {
-  display: block;
-  color: var(--muted);
-  margin-top: 0.75rem;
-}
-
 .identity {
   display: grid;
   gap: 3px;
@@ -136,14 +146,6 @@ nav {
   display: flex;
   align-items: center;
   gap: 1.45rem;
-}
-button {
-  font: inherit;
-  color: inherit;
-  cursor: pointer;
-  background: none;
-  border: 0;
-  padding: 0;
 }
 nav [aria-current="page"] {
   color: var(--ink);
@@ -185,7 +187,7 @@ nav [aria-current="page"] {
     margin-left: 4rem;
   }
   main {
-    margin-top: 2.75rem;
+    margin-top: 1.8rem;
   }
 }
 @media (max-width: 22rem) {
