@@ -2,14 +2,20 @@
 
 [Reader](https://entropy.melbourneandrew.com/) · [API](https://entropy.melbourneandrew.com/random) · [Agent instructions](public/skill.md)
 
-The Cloudflare Worker serves a static reader and a randomized reading API. Run `npm ci`, then `npm run dev`. Run `npm test` to rebuild and verify the catalog, then `npm run deploy` from an authenticated Cloudflare account with access to the custom domain. The catalog is bundled inside the Worker and excluded from public assets. The rate limiter is per IP and per Cloudflare location.
+A TypeScript Cloudflare Worker serves the static reader and a rate-limited API. Effect validates requests and handles typed failures. Drizzle queries Cloudflare D1 (SQLite) by stable ID or indexed topic and slot. The catalog stays out of the Worker bundle and public assets.
 
-The reader and default API draw from the same 335 readings. The topic weights in worker.js give shorter collections a chance to surface. The original 9,828 general Wikipedia entries remain available through explicit topic filters and existing ID links.
+## Development
+
+Run `npm ci` and `npm run dev` to build the assets, apply migrations, load the local catalog and start Wrangler. Use `npm run format` to format code and `npm run verify` for Biome, generated bindings, strict TypeScript, Node tests against isolated local D1 and a Worker dry run. Use `npm run db:generate` after schema changes.
+
+Use `npm run deploy` for code alone. For a new database or catalog change, `npm run deploy:catalog` verifies the build, applies migrations, **replaces all readings** from the checked-in files, then deploys the Worker. Never edit production rows as the source of truth.
+
+The reader and default API draw from the same 335 readings. The topic weights in src/modules/draw.ts give shorter collections a chance to surface. The original 9,828 general Wikipedia entries remain available through explicit topic filters and existing ID links.
 
 ## Collection
 
 - oddities.json contains 124 selections from [Wikipedia’s Unusual articles](https://en.wikipedia.org/wiki/Wikipedia:Unusual_articles).
-- readings.json contains excerpts from [Gwern Branwen’s own CC0 writing](https://gwern.net/about#license), public-domain Shakespeare and stories, and original summaries of NASA, CIA and OSS material. Each entry links to its source. Reading titles are editorial.
+- readings.json contains excerpts from [Gwern Branwen’s own CC0 writing](https://gwern.net/about#license), public-domain Shakespeare and stories, and excerpts from NASA, CIA and OSS material. Each entry links to its source. Reading titles are editorial.
 - library.json contains 20 original parables, 152 public-domain fables from [Aesop translated by George Fyler Townsend](https://www.gutenberg.org/ebooks/21) and the archive of [Wikipedia Vital Articles](https://en.wikipedia.org/wiki/Wikipedia:Vital_articles/Level_4).
 
 Wikipedia text is by Wikipedia contributors under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Each title corresponds to the article with that title on English Wikipedia. The API returns its attribution link. Paragraphs were shortened, parenthetical details removed and whitespace normalized. These are creative prompts. Verify claims at the source.

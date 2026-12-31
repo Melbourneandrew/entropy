@@ -1,6 +1,12 @@
 {
   "name": "entropy-melbourneandrew",
-  "main": "worker.js",
+  "main": "src/worker.ts",
+  "d1_databases": [{
+    "binding": "DB",
+    "database_name": "entropy-readings",
+    "database_id": "57144e19-1800-4202-bc8f-e761fbeac9d4",
+    "migrations_dir": "drizzle"
+  }],
   "compatibility_date": "2026-10-01",
   "workers_dev": false,
   "preview_urls": false,

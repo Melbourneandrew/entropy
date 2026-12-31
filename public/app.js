@@ -8,8 +8,8 @@ async function show(id) {
   next.disabled = true;
   $("notice").textContent = "";
   try {
-    const query = id ? "?id=" + encodeURIComponent(id) : "";
-    const res = await fetch("/random" + query);
+    const query = id ? `?id=${encodeURIComponent(id)}` : "";
+    const res = await fetch(`/random${query}`);
     if (!res.ok) throw new Error(String(res.status));
     const seed = await res.json();
     current = seed.id;
@@ -21,21 +21,16 @@ async function show(id) {
         ? "Original parable"
         : seed.topic === "Fables"
           ? "Aesop’s Fables"
-          : "Wikipedia · " + seed.title);
+          : `Wikipedia · ${seed.title}`);
     $("source").href = seed.source;
-    $("summary").hidden = seed.kind !== "Summary";
     $("author").textContent =
-      seed.author && seed.author !== "Wikipedia contributors"
-        ? " · " + seed.author
-        : "";
+      seed.author && seed.author !== "Wikipedia contributors" ? ` · ${seed.author}` : "";
     $("attribution").hidden = false;
-    history.replaceState(null, "", "/?id=" + seed.id);
+    history.replaceState(null, "", `/?id=${seed.id}`);
   } catch (e) {
     if (!current) $("title").textContent = "Couldn’t load this reading";
     $("notice").textContent =
-      e.message === "429"
-        ? "Please wait a minute before shuffling again."
-        : "Try shuffling again.";
+      e.message === "429" ? "Please wait a minute before shuffling again." : "Try shuffling again.";
   } finally {
     next.disabled = false;
   }

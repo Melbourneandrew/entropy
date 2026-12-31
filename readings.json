@@ -354,78 +354,78 @@
   [
     "A forest that went to the Moon",
     "NASA",
-    "Hundreds of tree seeds circled the Moon with Stuart Roosa aboard Apollo 14. Back on Earth, the seed bags burst during decontamination. Scientists feared the vacuum had killed them. Many sprouted, and years later the trees looked just like their siblings that had stayed home.",
+    "Unfortunately, the seed bags burst open during the decontamination procedures after their return to Earth, and the seeds were scattered about the chamber and exposed to vacuum, and it was thought they might not be viable. Stan Krugman collected the seeds and an attempt at germinating some of the seeds was made in Houston.",
     {
       "author": "NASA",
       "work": "Moon Trees",
       "source": "https://www.nasa.gov/history/moon-trees/",
-      "kind": "Summary"
+      "kind": "Excerpt"
     }
   ],
   [
     "A wall made of yesterday’s rubbish",
     "NASA",
-    "A crew bound for Mars could turn its rubbish into gas and vent it. A lighter ship would need less propellant. Or the crew could compress the same rubbish into tiles and line the cabin with them. During a solar storm, the weight they kept would help protect them.",
+    "In a previous study, gasifying and venting trash along the way to Mars was found to noticeably reduce propellant needs and launch mass of the spacecraft, whereas keeping processed trash on board in the form of radiation shielding tiles would significantly lower the crew’s radiation dose during a solar particle event.",
     {
       "author": "Michael Ewert, James Broyan, Annie Meier, Deborah Essumang and Joel Olson",
       "work": "NASA · Should Astronauts Throw Out Their Trash?",
       "source": "https://ntrs.nasa.gov/citations/20205007711",
-      "kind": "Summary"
+      "kind": "Excerpt"
     }
   ],
   [
     "How long is a second on another planet?",
     "NASA",
-    "To play Voyager’s record, a stranger needs to know how fast to turn it. Writing “revolutions per minute” assumes the stranger knows what a minute is. The diagram on the cover gives the rotation time in units measured by a change of state in a hydrogen atom.",
+    "Written around it in binary arithmetic is the correct time of one rotation of the record, 3.6 seconds, expressed in time units of 0.70 billionths of a second, the time period associated with a fundamental transition of the hydrogen atom. The drawing indicates that the record should be played from the outside in.",
     {
       "author": "NASA",
       "work": "Golden Record Cover",
       "source": "https://science.nasa.gov/mission/voyager/golden-record-cover/",
-      "kind": "Summary"
+      "kind": "Excerpt"
     }
   ],
   [
     "A catfish named Charlie",
     "CIA",
-    "The CIA built a remote-controlled catfish to take water samples. Engineers had to fit the radio, propulsion, power supply and sampling apparatus inside a convincing fish. Charlie had a companion called Charlene.",
+    "Their mission was to collect water samples without being detected. How? Say, for example, that we were concerned a group was up to nefarious activities in a specific location. We could deploy Charlie into a river, he would swim upstream and collect a water sample at that location, and then return the sample to his human “handlers” on the surface.",
     {
       "author": "Central Intelligence Agency",
       "work": "Natural Spies",
       "source": "https://www.cia.gov/stories/story/natural-spies-animals-in-espionage/",
-      "kind": "Summary"
+      "kind": "Excerpt"
     }
   ],
   [
     "The magician on the payroll",
     "CIA",
-    "In the 1950s the CIA hired professional magician John Mulholland to teach its officers sleight of hand. His specialty was performing an action in plain sight while an audience watched the wrong thing. His new readers would have no stage, no curtain and no audience expecting a trick.",
+    "In the 1950s, the Agency hired magician John Mulholland to teach young officers techniques of deception suitable for the field, such as sleight-of-hand brush passes and smuggling assets out of East Germany during the Cold War in vehicles that resembled the magic boxes used in stage illusions.",
     {
       "author": "Central Intelligence Agency",
       "work": "Smoke and Mirrors",
       "source": "https://www.cia.gov/stories/story/smoke-and-mirrors-the-magic-of-spycraft/",
-      "kind": "Summary"
+      "kind": "Excerpt"
     }
   ],
   [
     "The committee as a weapon",
     "CIA",
-    "A wartime manual offered a way to sabotage an organisation that required no explosives. Send matters to large committees. Reopen decisions from the last meeting. Spend a long time getting the wording of the minutes exactly right.",
+    "(3) When possible, refer all matters to committees, for “further study and consideration.” Attempt to make the committees as large as possible—never less than five. (4) Bring up irrelevant issues as frequently as possible. (5) Haggle over precise wordings of communications, minutes, resolutions.",
     {
       "author": "Office of Strategic Services",
       "work": "Simple Sabotage Field Manual (1944)",
       "source": "https://www.gutenberg.org/ebooks/26184",
-      "kind": "Summary"
+      "kind": "Excerpt"
     }
   ],
   [
     "The disadvantage of a head start",
     "CIA",
-    "Two people watch a photograph slowly come into focus. One has been watching since the image was a blur. The other walks in halfway through. In experiments described by Heuer, the latecomer had an advantage. The early viewer had already begun trying to make the picture fit a guess.",
+    "In other words, the greater the initial blur, the clearer the picture had to be before people could recognize it. Second, the longer people were exposed to a blurred picture, the clearer the picture had to be before they could recognize it.\n\nWhat happened in this experiment is what presumably happens in real life; despite ambiguous stimuli, people form some sort of tentative hypothesis about what they see. The longer they are exposed to this blurred image, the greater confidence they develop in this initial and perhaps erroneous impression, so the greater the impact this initial impression has on subsequent perceptions.",
     {
       "author": "Richards J. Heuer Jr.",
       "work": "CIA · Psychology of Intelligence Analysis",
-      "source": "https://www.cia.gov/resources/csi/static/Psychology-of-Intelligence-Analysis.pdf",
-      "kind": "Summary"
+      "source": "https://www.cia.gov/resources/csi/static/Psychology-of-Intelligence-Analysis.pdf#page=42",
+      "kind": "Excerpt"
     }
   ]
 ]

@@ -3,10 +3,19 @@
   "version": "1.0.0",
   "description": "",
   "scripts": {
-    "test": "npm run build && node --test test.js",
-    "build": "node build.js",
-    "dev": "npm run build && wrangler dev",
-    "deploy": "npm test && wrangler deploy"
+    "dev": "npm run build && npm run db:local && wrangler dev",
+    "build": "tsx scripts/build.ts",
+    "types": "wrangler types",
+    "check": "tsc --noEmit",
+    "lint": "biome check . --error-on-warnings && prettier --check public/index.html",
+    "format": "biome check --write . && prettier --write public/index.html",
+    "test": "npm run build && tsx --test tests/*.test.ts",
+    "db:generate": "drizzle-kit generate",
+    "db:local": "wrangler d1 migrations apply DB --local && wrangler d1 execute DB --local --file=.cache/catalog.sql",
+    "db:remote": "wrangler d1 migrations apply DB --remote && wrangler d1 execute DB --remote --file=.cache/catalog.sql",
+    "verify": "npm run lint && npm run types && npm run check && npm test && wrangler deploy --dry-run",
+    "deploy": "npm run verify && wrangler deploy",
+    "deploy:catalog": "npm run verify && npm run db:remote && wrangler deploy"
   },
   "repository": {
     "type": "git",
@@ -16,12 +25,24 @@
   "author": "",
   "type": "module",
   "devDependencies": {
+    "@biomejs/biome": "^2.6.8",
     "@fontsource-variable/dm-sans": "^6.0.2",
     "@fontsource-variable/libre-franklin": "^6.0.2",
+    "@types/node": "^26.6.12",
+    "drizzle-kit": "^0.31.11",
     "prettier": "^3.10.3",
+    "tsx": "^4.23.18",
+    "typescript": "^7.1.2",
     "wrangler": "^4.177.0"
   },
   "overrides": {
-    "ws": "8.23.4"
+    "ws": "8.23.4",
+    "@esbuild-kit/core-utils": {
+      "esbuild": "0.25.12"
+    }
+  },
+  "dependencies": {
+    "drizzle-orm": "^0.45.4",
+    "effect": "^4.1.5"
   }
 }
