@@ -2,7 +2,7 @@ import fs from "node:fs";
 import { createHash } from "node:crypto";
 const rows = JSON.parse(fs.readFileSync("library.json"));
 fs.rmSync("dist", { recursive: true, force: true });
-fs.mkdirSync("dist/_private", { recursive: true });
+fs.mkdirSync("dist", { recursive: true });
 fs.cpSync("public", "dist", { recursive: true });
 for (const [dir, font] of [
   ["-variable/dm-sans", "dm-sans-latin-wght"],
@@ -17,14 +17,10 @@ for (const [dir, font] of [
   fs.copyFileSync(src + "/LICENSE", "dist/" + font + ".txt");
 }
 const catalog = {};
-const shards = {};
+
 for (const [title, topic, text] of rows) {
   const id = createHash("sha256").update(title).digest("hex").slice(0, 10);
   if (catalog[id]) throw Error("Duplicate " + title);
-  catalog[id] = topic;
-  const bucket = id.slice(0, 2);
-  (shards[bucket] ??= {})[id] = { title, text, topic, id };
+  catalog[id] = { title, text, topic, id };
 }
-for (const [key, content] of Object.entries(shards))
-  fs.writeFileSync("dist/_private/" + key + ".json", JSON.stringify(content));
 fs.writeFileSync("index.generated.json", JSON.stringify(catalog));

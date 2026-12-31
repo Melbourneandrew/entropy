@@ -2,7 +2,7 @@
 
 [Reader](https://entropy.melbourneandrew.com/) · [API](https://entropy.melbourneandrew.com/random) · [Agent instructions](public/skill.md)
 
-The Cloudflare Worker serves a static reader and a randomized reading API. Run `npm ci`, then `npm run dev`. Run `npm test` to rebuild and verify the catalog, then `npm run deploy` from an authenticated Cloudflare account with access to the custom domain. Only the Worker can serve the generated shards. The rate limiter is per IP and per Cloudflare location.
+The Cloudflare Worker serves a static reader and a randomized reading API. Run `npm ci`, then `npm run dev`. Run `npm test` to rebuild and verify the catalog, then `npm run deploy` from an authenticated Cloudflare account with access to the custom domain. The catalog is bundled inside the Worker and excluded from public assets. The rate limiter is per IP and per Cloudflare location.
 
 The first visit features an original parable. Subsequent shuffles and the default API sample the entire library. Bookmarks stay in local storage. The topics and stable title-based IDs support focused draws and replay.
 

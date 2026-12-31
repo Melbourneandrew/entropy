@@ -12,18 +12,13 @@ const env = {
 };
 const get = (path, e = env) =>
   worker.fetch(new Request("https://entropy.melbourneandrew.com" + path), e);
-test("10,000 unique valid passages and matching shards", () => {
+test("10,000 unique valid passages and matching IDs", () => {
   const rows = JSON.parse(fs.readFileSync("library.json"));
   assert.equal(Object.keys(catalog).length, 10000);
   assert.equal(new Set(rows.map((r) => r[2])).size, 10000);
-  for (const name of fs.readdirSync("dist/_private")) {
-    for (const [id, seed] of Object.entries(
-      JSON.parse(fs.readFileSync("dist/_private/" + name)),
-    )) {
-      assert.equal(catalog[id], seed.topic);
-      assert.equal(name, id.slice(0, 2) + ".json");
-      assert.ok(seed.title && seed.text.length >= 90);
-    }
+  for (const [id, seed] of Object.entries(catalog)) {
+    assert.equal(seed.id, id);
+    assert.ok(seed.title && seed.text.length >= 90);
   }
 });
 test("draw, filter and replay", async () => {

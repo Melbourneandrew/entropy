@@ -1,6 +1,8 @@
 import lookup from "./index.generated.json" with { type: "json" };
 const ids = Object.keys(lookup);
-const topics = [...new Set(Object.values(lookup))].sort();
+const topics = [
+  ...new Set(Object.values(lookup).map((seed) => seed.topic)),
+].sort();
 const headers = {
   "Cache-Control": "no-store",
   "Access-Control-Allow-Origin": "*",
@@ -15,11 +17,8 @@ function draw(pool, n) {
     result.add(pool[Math.floor(Math.random() * pool.length)]);
   return [...result];
 }
-async function load(id, env) {
-  const res = await env.ASSETS.fetch(
-    "https://entropy.melbourneandrew.com/_private/" + id.slice(0, 2) + ".json",
-  );
-  const seed = (await res.json())[id];
+function load(id) {
+  const seed = lookup[id];
   const attribution =
     seed.topic === "Parables"
       ? {
@@ -81,8 +80,8 @@ export default {
         );
       const picks = id
         ? [id]
-        : draw(topic ? ids.filter((k) => lookup[k] === topic) : ids, n);
-      const seeds = await Promise.all(picks.map((k) => load(k, env)));
+        : draw(topic ? ids.filter((k) => lookup[k].topic === topic) : ids, n);
+      const seeds = picks.map(load);
       if (q.get("format") === "text")
         return new Response(
           seeds
