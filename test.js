@@ -61,3 +61,33 @@ test("limits, privacy, aliases", async () => {
       fs.readFileSync("public/skill.md", "utf8"),
     );
 });
+test("HTML permits browser annotation styles while attributes and scripts remain restricted", async () => {
+  const assets = {
+    ASSETS: {
+      fetch: async (req) =>
+        new Response("", {
+          headers: {
+            "Content-Type":
+              new URL(req.url).pathname === "/"
+                ? "text/html; charset=utf-8"
+                : "text/css",
+          },
+        }),
+    },
+  };
+  for (const method of ["GET", "HEAD"]) {
+    const response = await worker.fetch(
+      new Request("https://entropy.melbourneandrew.com/", { method }),
+      assets,
+    );
+    const csp = response.headers.get("Content-Security-Policy");
+    assert.match(csp, /style-src-elem 'self' 'unsafe-inline'/);
+    assert.match(csp, /style-src 'self';/);
+    assert.match(csp, /default-src 'self';/);
+    assert.equal(csp.match(/unsafe-inline/g).length, 1);
+  }
+  assert.doesNotMatch(
+    (await get("/style.css", assets)).headers.get("Content-Security-Policy"),
+    /unsafe-inline/,
+  );
+});

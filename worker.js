@@ -91,16 +91,21 @@ export default {
       });
     }
     if (
-      !/^\/(?:|app\.js|style\.css|art\.js|icon\.svg|robots\.txt|[a-z0-9-]+\.(?:woff2|txt))$/.test(
+      !/^\/(?:|app\.js|style\.css|robots\.txt|[a-z0-9-]+\.(?:woff2|txt))$/.test(
         path,
       )
     )
       return json({ error: "Not found" }, 404);
     const res = await env.ASSETS.fetch(req);
     const h = new Headers(res.headers);
+    // The in-app browser injects a shadow stylesheet for selection tools.
+    const styleElements = /^text\/html\b/i.test(h.get("content-type") ?? "")
+      ? "; style-src-elem 'self' 'unsafe-inline'"
+      : "";
     h.set(
       "Content-Security-Policy",
-      "default-src 'self'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'",
+      "default-src 'self'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'; style-src 'self'" +
+        styleElements,
     );
     h.set("X-Content-Type-Options", "nosniff");
     return new Response(res.body, { status: res.status, headers: h });

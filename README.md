@@ -4,7 +4,7 @@
 
 The Cloudflare Worker serves a static reader and a randomized reading API. Run `npm ci`, then `npm run dev`. Run `npm test` to rebuild and verify the catalog, then `npm run deploy` from an authenticated Cloudflare account with access to the custom domain. The catalog is bundled inside the Worker and excluded from public assets. The rate limiter is per IP and per Cloudflare location.
 
-The first visit features an original parable. Subsequent shuffles and the default API sample the entire library. Bookmarks stay in local storage. The topics and stable title-based IDs support focused draws and replay.
+The first visit features an original parable. Subsequent shuffles and the default API sample the entire library. The API topics and stable title-based IDs support focused draws and replay.
 
 ## Collection
 

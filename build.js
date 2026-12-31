@@ -10,21 +10,12 @@ fs.copyFileSync(
   "dist/franklin.woff2",
 );
 fs.copyFileSync(font + "/LICENSE", "dist/franklin.txt");
-const options = [...new Set(rows.map((r) => r[1]))]
-  .sort()
-  .map(
-    (t) =>
-      "<option>" +
-      t.replaceAll("&", "&amp;").replaceAll("<", "&lt;") +
-      "</option>",
-  )
-  .join("");
-fs.writeFileSync(
-  "dist/index.html",
-  fs
-    .readFileSync("public/index.html", "utf8")
-    .replace("<!--topics-->", options),
+const dm = "node_modules/@fontsource-variable/dm-sans";
+fs.copyFileSync(
+  dm + "/files/dm-sans-latin-wght-normal.woff2",
+  "dist/dm-sans.woff2",
 );
+fs.copyFileSync(dm + "/LICENSE", "dist/dm-sans.txt");
 const catalog = {};
 
 for (const [title, topic, text] of rows) {

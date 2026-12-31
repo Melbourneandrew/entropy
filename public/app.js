@@ -1,53 +1,21 @@
-import { print } from "./art.js";
 const $ = (id) => document.getElementById(id);
-let current,
-  timer,
-  busy = false,
-  saved = [];
-try {
-  saved = JSON.parse(localStorage.getItem("seeds") || "[]");
-} catch {}
-function flash(message) {
-  $("notice").textContent = message;
-  clearTimeout(timer);
-  timer = setTimeout(() => ($("notice").textContent = ""), 2400);
-}
-function refresh() {
-  $("total").textContent = saved.length;
-  const active = saved.some((s) => s.id === current?.id);
-  $("save").setAttribute("aria-pressed", String(active));
-  $("save").title = active ? "Remove from saved" : "Save seed";
-  $("save").textContent = active ? "Unsave" : "Save";
-}
-async function get(path) {
-  const res = await fetch(path);
-  if (!res.ok)
-    throw Error(
-      res.status === 429
-        ? "Please wait a minute before shuffling again."
-        : "Could not load this seed. Try shuffling again.",
-    );
-  return res.json();
-}
+const next = $("next");
+let current;
 async function show(id, first = false) {
-  if (busy) return;
-  busy = true;
-  $("next").disabled = true;
+  if (next.disabled) return;
+  next.disabled = true;
+  $("notice").textContent = "";
   try {
-    const filter = $("topics").value;
-    const q = id
+    const query = id
       ? "?id=" + encodeURIComponent(id)
-      : filter
-        ? "?topic=" + encodeURIComponent(filter)
-        : first
-          ? "?topic=Parables"
-          : "";
-    let seed = await get("/random" + q);
-    if (!id && current?.id === seed.id) seed = await get("/random" + q);
-    current = seed;
-    $("topic").textContent = seed.topic;
+      : first
+        ? "?topic=Parables"
+        : "";
+    const res = await fetch("/random" + query);
+    if (!res.ok) throw new Error(String(res.status));
+    const seed = await res.json();
+    current = seed.id;
     $("title").textContent = seed.title;
-    $("title").classList.toggle("long", seed.title.length > 22);
     $("text").textContent = seed.text;
     $("license").hidden = !seed.license;
     $("source").textContent = seed.license
@@ -57,99 +25,32 @@ async function show(id, first = false) {
         : "Aesop’s Fables ↗";
     if (seed.topic === "Parables") $("source").removeAttribute("href");
     else $("source").href = seed.source;
-    $("seedId").textContent = seed.id;
     history.replaceState(null, "", "/?id=" + seed.id);
-    refresh();
   } catch (e) {
-    if (!current) $("title").textContent = "Try another seed";
-    flash(e.message);
+    if (!current) $("title").textContent = "Couldn’t load this reading";
+    $("notice").textContent =
+      e.message === "429"
+        ? "Please wait a minute before shuffling again."
+        : "Try shuffling again.";
   } finally {
-    busy = false;
-    $("next").disabled = false;
+    next.disabled = false;
   }
 }
-$("next").onclick = () => show();
-$("topics").onchange = () => show();
+next.onclick = () => show();
 document.addEventListener("keydown", (e) => {
   if (
     e.code === "Space" &&
     !e.repeat &&
-    !$("dialog").open &&
-    !["SELECT", "BUTTON", "A"].includes(e.target.tagName)
+    e.target === document.body &&
+    window.getSelection()?.isCollapsed &&
+    !e.defaultPrevented &&
+    !e.metaKey &&
+    !e.ctrlKey &&
+    !e.altKey &&
+    !e.shiftKey
   ) {
     e.preventDefault();
     show();
   }
 });
-$("save").onclick = () => {
-  if (!current) return;
-  const { id, title } = current;
-  const active = saved.some((s) => s.id === id);
-  saved = active ? saved.filter((s) => s.id !== id) : [{ id, title }, ...saved];
-  refresh();
-  try {
-    localStorage.setItem("seeds", JSON.stringify(saved));
-    flash(active ? "Removed from saved" : "Saved in this browser");
-  } catch {
-    flash("Storage unavailable. Changes last for this session.");
-  }
-};
-async function copy(str, message) {
-  try {
-    await navigator.clipboard.writeText(str);
-    flash(message);
-  } catch {
-    window.prompt("Copy this text", str);
-  }
-}
-$("copyText").onclick = () =>
-  current &&
-  copy(
-    [
-      current.title,
-      current.text,
-      current.author,
-      current.source,
-      current.license,
-      current.changes,
-    ]
-      .filter(Boolean)
-      .join("\n"),
-    "Seed copied",
-  );
-$("share").onclick = () => current && copy(location.href, "Link copied");
-$("curl").onclick = () =>
-  copy("curl https://entropy.melbourneandrew.com/random", "Command copied");
-document.querySelectorAll("[data-open]").forEach(
-  (b) =>
-    (b.onclick = () => {
-      $("content").replaceChildren($(b.dataset.open).content.cloneNode(true));
-      if ($("list")) {
-        if (!saved.length)
-          $("list").textContent = "Bookmark a seed to keep it in this browser.";
-        for (const seed of saved) {
-          const btn = document.createElement("button");
-          btn.textContent = seed.title;
-          btn.onclick = () => {
-            $("dialog").close();
-            $("topics").value = "";
-            show(seed.id);
-          };
-          $("list").append(btn);
-        }
-      }
-      $("dialog").showModal();
-    }),
-);
-refresh();
-$("art").onclick = () => {
-  if (!current) return;
-  const image = document.createElement("canvas");
-  image.width = 1200;
-  image.height = 1320;
-  image.setAttribute("aria-label", current.title);
-  print(image, current.id);
-  $("content").replaceChildren(image);
-  $("dialog").showModal();
-};
 show(new URLSearchParams(location.search).get("id"), true);

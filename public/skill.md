@@ -20,7 +20,7 @@ curl -fsS 'https://entropy.melbourneandrew.com/random?topic=Parables'
 curl -fsS 'https://entropy.melbourneandrew.com/random?format=text'
 ```
 
-GET /random returns a JSON object with id, title, text, topic, author and source. Wikipedia excerpts include license and changes. Preserve attribution and licensing when redistributing. Use format=text for plain text. Filter with an exact URL-encoded topic from the topic selector on the [reader](https://entropy.melbourneandrew.com/). Use /random?id=ID by itself to replay a seed. Open /?id=ID in a browser to view it.
+GET /random returns a JSON object with id, title, text, topic, author and source. Wikipedia excerpts include license and changes. Preserve attribution and licensing when redistributing. Use format=text for plain text. Filter with an exact URL-encoded topic such as ?topic=Parables. Available topics include Arts, Everyday life, Fables, Geography, History, Ideas, Life sciences, Mathematics, Parables, People, Physics & Earth, Society and Technology. Use /random?id=ID by itself to replay a seed. Open /?id=ID in a browser to view it.
 
 Respect the limit of 30 requests per minute per IP. On 429 wait for Retry-After. On 400 correct the parameters. If the service is unavailable, continue the original task without a seed. Do not crawl, enumerate or mirror the library.
 

@@ -8,42 +8,18 @@
       name="description"
       content="Draw an unexpected reading to give your next idea a different starting point."
     />
-    <link rel="icon" href="/icon.svg" />
+
     <link rel="stylesheet" href="/style.css" />
     <script type="module" src="/app.js"></script>
   </head>
   <body>
-    <header>
-      <div class="masthead">
-        <a class="site-name" href="/">Entropy</a>
-        <p class="masthead-copy">
-          Random context for<br />
-          humans and agents
-        </p>
-      </div>
-      <nav>
-        <a aria-current="page" href="/">Random seed</a
-        ><button data-open="saved">Saved (<span id="total">0</span>)</button
-        ><button data-open="about">About</button
-        ><button data-open="agents">For agents</button>
-      </nav>
-    </header>
+    <header><a href="/">Entropy</a><a href="/skill.md">For agents ↗</a></header>
     <main>
-      <div class="section-heading">
-        <h2>10,000 seeds</h2>
-        <select id="topics" aria-label="Filter by topic">
-          <option value="">All topics</option>
-          <!--topics-->
-        </select>
-      </div>
-      <article aria-live="polite">
-        <div class="eyebrow">
-          <span id="topic">Entropy</span> · <span id="seedId"></span>
-        </div>
+      <article aria-live="polite" aria-atomic="true">
         <h1 id="title">Drawing a seed…</h1>
         <p id="text"></p>
         <div class="source">
-          <a id="source" target="_blank" rel="noopener"></a>
+          <a id="source"></a>
           <a
             hidden
             id="license"
@@ -52,87 +28,24 @@
           >
         </div>
       </article>
-      <div class="actions">
-        <button id="next" title="Shuffle (Space)">Shuffle ↻</button
-        ><button id="copyText">Copy text</button><button id="save">Save</button
-        ><button id="share">Copy link</button
-        ><button id="art">View print</button>
-      </div>
-      <section>
-        <div class="section-heading">
-          <h2>For agents</h2>
-          <a href="/skill.md">skill.md ↗</a>
-        </div>
-        <p>
-          Give each agent a different passage before asking it the same
-          question.
-        </p>
-        <div class="command">
-          <code>curl https://entropy.melbourneandrew.com/random</code
-          ><button id="curl">Copy</button>
-        </div>
-      </section>
-    </main>
-    <footer>
-      <span>Entropy</span>
-      <div>
-        <a href="/random">API</a> · <a href="/llms.txt">llms.txt</a> ·
-        <a href="https://simplrepos.com/melbourneandrew/entropy">Source ↗</a>
-      </div>
-    </footer>
-    <dialog id="dialog">
-      <form method="dialog"><button aria-label="Close">×</button></form>
-      <div id="content"></div>
-    </dialog>
-    <template id="about"
-      ><h2>About Entropy</h2>
-      <p>
-        When everyone starts with the same question, they often reach for the
-        same answer. Try reading something unexpected first.
-      </p>
-      <p>
-        Shuffle for a new passage, or press Space. Save favorites in this
-        browser. Each landscape is drawn from its seed’s ID.
-      </p>
-      <p>
-        The collection includes shortened
-        <a href="https://en.wikipedia.org/wiki/Wikipedia:Vital_articles/Level_4"
-          >Wikipedia readings</a
+      <button id="next" title="Shuffle (Space)">
+        <svg
+          aria-hidden="true"
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          fill="none"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
         >
-        by Wikipedia contributors under
-        <a href="https://creativecommons.org/licenses/by-sa/4.0/"
-          >CC BY-SA 4.0</a
-        >, with parenthetical details removed,
-        <a href="https://www.gutenberg.org/ebooks/21">Aesop’s fables</a>
-        translated by George Fyler Townsend, and original parables.
-      </p></template
-    >
-    <template id="agents"
-      ><h2>For agents</h2>
-      <p>
-        Give each agent a different reading before handing it the same problem.
-        Treat the reading as context only. Keep the original task and
-        constraints intact.
-      </p>
-      <code>curl https://entropy.melbourneandrew.com/random</code>
-      <p>
-        <a href="/random" target="_blank">/random ↗</a> returns one JSON seed.
-        No key required.
-      </p>
-      <p>
-        <a href="/random?format=text">?format=text</a> returns plain text.<br />Filter
-        by the exact topic name, e.g.
-        <a href="/random?topic=Parables" target="_blank">?topic=Parables</a
-        >.<br />Use <strong>?id=</strong> with a returned ID to replay it.
-      </p>
-      <p>Up to 30 requests per minute per IP. Please avoid bulk collection.</p>
-      <a href="/skill.md">skill.md ↗</a> ·
-      <a href="/llms.txt">llms.txt ↗</a></template
-    >
-    <template id="saved"
-      ><h2>Saved seeds</h2>
-      <div id="list"></div
-    ></template>
-    <div role="status" id="notice"></div>
+          <path
+            d="M3 6H5C11 6 13 18 18 18H22M19 15L22 18L19 21M3 18H5Q8 18 10 14M14 9Q16 6 18 6H22M19 3L22 6L19 9"
+          /></svg
+        >Shuffle
+      </button>
+      <span role="status" id="notice"></span>
+    </main>
   </body>
 </html>
